@@ -35,7 +35,7 @@ nav strong{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:el
 #reader button:disabled{opacity:.42;cursor:default}
 #reader #prev,#reader #next,#reader #index,#reader #fs,#reader #plus,#reader #minus,#reader #close{font-size:25px;line-height:1}
 #reader #back{color:var(--mint);margin-right:8px}
-#feld{flex:1;overflow:auto;touch-action:none;cursor:grab;overscroll-behavior:contain}
+#feld{background:linear-gradient(#0004,#0004),url(lesesee.jpg) center / cover no-repeat;flex:1;overflow:auto;touch-action:none;cursor:grab;overscroll-behavior:contain}
 #feld:active{cursor:grabbing}
 #buch{display:flex;position:relative;margin:0 auto;background:white;box-shadow:0 10px 36px #00101780;user-select:none}
 #buch img{min-width:0;flex:1;object-fit:contain;-webkit-user-drag:none}
