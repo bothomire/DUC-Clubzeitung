@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Vorschau · Clubzeitung · DUC Goch</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="stil.css">
+<body>
+<main id="archiv">
+<header>
+<div class="innen">
+<div class="marke"><img src="logo.png" alt="">DUC GOCH <span>1974 e.V.</span></div>
+<p class="vorschau">Vorschau – Konzept für die Vereinshomepage</p>
+<h1>Clubzeitung</h1>
+<p id="info"></p>
+<button id="start"></button>
+</div></header>
+<section class="innen">
+<div class="filter"><h2>Alle Ausgaben</h2><label>Jahrgang <select id="jahr"><option value="">Alle Jahre</option></select></label></div>
+<div id="liste"></div>
+</section>
+</main>
+<main id="reader" hidden>
+<nav><button id="back" title="Zum Archiv" aria-label="Zum Archiv">← Archiv</button><strong id="titel"></strong>
+<button id="index" title="Seitenübersicht" aria-label="Seitenübersicht">▦</button>
+<button id="mode"></button><button id="fs" title="Vollbild" aria-label="Vollbild">⛶</button></nav>
+<div id="feld"><div id="buch"></div></div>
+<div id="fehler" role="alert" hidden>Eine Seite konnte nicht geladen werden. <button id="retry">Erneut versuchen</button></div>
+<footer>
+<div><button id="prev" aria-label="Zurückblättern">‹</button><form id="sprung"><input id="seite" aria-label="Seitenzahl" type="number" min="1" required><span id="gesamt"></span></form><button id="next" aria-label="Weiterblättern">›</button></div>
+<div><button id="minus" aria-label="Verkleinern">−</button><button id="reset" title="Zoom zurücksetzen"></button><button id="plus" aria-label="Vergrößern">+</button><button id="fit" title="Auf Breite zoomen">Breite</button></div>
+</footer>
+<dialog id="uebersicht"><nav><strong>Seitenübersicht</strong><button id="close" aria-label="Schließen">×</button></nav><div id="thumbs"></div></dialog>
+</main>
+<script src="katalog.js"></script><script src="leser.js"></script>
+</body></html>

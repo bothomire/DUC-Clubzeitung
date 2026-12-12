@@ -1,0 +1,32 @@
+# DUC Goch · Clubzeitungen
+
+Interaktive Vorschau für die Vereinshomepage mit 21 Ausgaben von 2014 bis 2025. Die Seiten basieren auf dem [öffentlichen Vereinsarchiv](https://www.duc-goch.de/de/multimedia?view=article&id=28).
+
+[Zur Vorschau](https://bothomire.github.io/DUC-Clubzeitung/)
+
+## Auf den Vereinsserver übernehmen
+
+1. Oben unter **Code → Download ZIP** herunterladen und entpacken. Alternativ mit Git klonen.
+
+   ```sh
+   git clone --depth 1 https://github.com/bothomire/DUC-Clubzeitung.git
+   ```
+
+2. Den Inhalt des Projektordners auf den Webserver in das Verzeichnis `/clubzeitung/` kopieren. Dazu gehören `index.html`, `katalog.js`, `leser.js`, `stil.css`, `logo.png`, `see.jpg` und der vollständige Ordner `hefte/`. Den versteckten Ordner `.git` nicht hochladen. Es werden weder Datenbank noch Build-Schritt benötigt.
+3. Für die endgültige Vereinsfassung in `index.html` den Absatz mit der Klasse `vorschau` und den Titelzusatz „Vorschau · “ entfernen. Falls Suchmaschinen das Archiv aufnehmen sollen, auch die Zeile mit `name="robots"` entfernen.
+4. Die Seite direkt unter `/clubzeitung/index.html` testen. In Joomla einen Menülink dorthin setzen oder im HTML-Modus eines Beitrags einbetten.
+
+```html
+<iframe src="/clubzeitung/index.html" title="DUC Goch – Clubzeitungen"
+  width="100%" height="820" style="border:0;height:85vh;min-height:480px"
+  loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+<p><a href="/clubzeitung/index.html" target="_blank" rel="noopener">Archiv separat öffnen</a></p>
+```
+
+Wenn der Editor das iframe entfernt, kann der direkte Link verwendet werden. Bei einem anderen Verzeichnis beide Pfade anpassen. Für den laufenden Betrieb ist keine Verbindung zu GitHub nötig. Die Leseposition bleibt lokal im jeweiligen Browser, sofern dieser die Speicherung erlaubt.
+
+## Weitere Ausgaben
+
+In `katalog.js` einen Eintrag mit Kennung und Seitenzahl ergänzen, etwa `{"id":"2027-1","pages":32}`. Die neueste Ausgabe steht zuerst. Im zugehörigen Ordner `hefte/2027-1/` liegen `cover.jpg`, die Seiten `1.jpg` bis `32.jpg` und unter `mini/` gleichnamige Vorschaubilder. Keine führenden Nullen verwenden. Jede Heftseite einzeln im Hochformat ablegen.
+
+Die Rechte an den Heften, Fotos und Vereinszeichen verbleiben bei den jeweiligen Rechteinhabern.
