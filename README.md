@@ -1,6 +1,8 @@
 # DUC Goch · Clubzeitungen
 
-Interaktive Vorschau für die Vereinshomepage mit 21 Ausgaben von 2014 bis 2025. Die Seiten basieren auf dem [öffentlichen Vereinsarchiv](https://www.duc-goch.de/de/multimedia?view=article&id=28).
+Interaktive Vorschau für die Vereinshomepage mit 22 Ausgaben von 2014 bis 2026. Die Ausgaben bis 2025 stammen aus dem [öffentlichen Vereinsarchiv](https://www.duc-goch.de/de/multimedia?view=article&id=28).
+
+Die Download-Schaltflächen verwenden unveränderte Kopien der Vereins-PDFs im Ordner `pdf/`. Der Link „Original beim DUC“ führt direkt zum Vereinsserver. Für 2026 gibt es nur die Leseansicht. Sobald das Heft im Vereinsarchiv steht, die öffentliche Datei in `pdf/` kopieren und im Katalog die Felder `pdf`, `original` und `mb` analog zu 2025 ergänzen.
 
 [Zur Vorschau](https://bothomire.github.io/DUC-Clubzeitung/)
 
@@ -12,7 +14,7 @@ Interaktive Vorschau für die Vereinshomepage mit 21 Ausgaben von 2014 bis 2025.
    git clone --depth 1 https://github.com/bothomire/DUC-Clubzeitung.git
    ```
 
-2. Den Inhalt des Projektordners auf den Webserver in das Verzeichnis `/clubzeitung/` kopieren. Dazu gehören `index.html`, `katalog.js`, `leser.js`, `stil.css`, `logo.png`, `see.jpg` und der vollständige Ordner `hefte/`. Den versteckten Ordner `.git` nicht hochladen. Es werden weder Datenbank noch Build-Schritt benötigt.
+2. Den Inhalt des Projektordners auf den Webserver in das Verzeichnis `/clubzeitung/` kopieren. Dazu gehören `index.html`, `katalog.js`, `leser.js`, `stil.css`, `logo.png`, `see.jpg` und die vollständigen Ordner `hefte/` und `pdf/`. Den versteckten Ordner `.git` nicht hochladen. Es werden weder Datenbank noch Build-Schritt benötigt.
 3. Für die endgültige Vereinsfassung in `index.html` den Absatz mit der Klasse `vorschau` und den Titelzusatz „Vorschau · “ entfernen. Falls Suchmaschinen das Archiv aufnehmen sollen, auch die Zeile mit `name="robots"` entfernen.
 4. Die Seite direkt unter `/clubzeitung/index.html` testen. In Joomla einen Menülink dorthin setzen oder im HTML-Modus eines Beitrags einbetten.
 

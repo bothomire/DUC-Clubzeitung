@@ -19,7 +19,25 @@ function list(){
   const c=document.createElement('button');c.className='card';
   const p=+read(b.id)||1;
   c.innerHTML='<img loading="lazy" alt="" src="'+path(b,'cover')+'"><b>'+title(b)+'</b><span>'+b.pages+' Seiten</span>'+(p>1?'<em>Weiter auf Seite '+p+'</em>':'');
-  c.onclick=()=>openBook(b);$('liste').append(c);
+  c.onclick=()=>openBook(b);
+  const item=document.createElement('article');
+  item.append(c);
+  if(b.pdf){
+   const dl=document.createElement('a');
+   dl.className='download';dl.href=b.pdf;dl.download=b.pdf.split('/').pop();
+   dl.setAttribute('aria-label',title(b)+' als PDF herunterladen, '+b.mb+' MB');
+   dl.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>PDF laden <small>'+b.mb+' MB</small>';
+   item.append(dl);
+   if(b.original){
+    const link=document.createElement('a');
+    link.className='original';link.href=b.original;link.rel='noopener noreferrer';link.target='_blank';
+    link.textContent='Original beim DUC ↗';link.setAttribute('aria-label',title(b)+' beim DUC in neuem Tab öffnen');
+    item.append(link);
+   }
+  }else{
+   const hint=document.createElement('span');hint.className='online';hint.textContent='Nur online lesen';item.append(hint);
+  }
+  $('liste').append(item);
  }
 }
 $('jahr').onchange=list;
