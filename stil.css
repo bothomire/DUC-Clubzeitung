@@ -119,3 +119,10 @@ footer>div,form{gap:4px}
 .offline{border:1px solid #79abae;border-radius:8px;padding:8px 4px;line-height:1.35;font-size:13px;font-weight:600;min-height:44px;width:100%;margin-top:9px;color:#075362;background:white}
 .offline.stored,.offline:hover{background:#d6f5ec}
 .offline:disabled{opacity:.7;cursor:progress}
+
+.aktionen{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}
+.aktionen #start,.aktionen #install{margin:0}
+#apk{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--mint);border-radius:28px;padding:8px 18px;font-size:14px;font-weight:650;color:white;background:#062532;text-decoration:none}
+#apk small{display:block;color:#b9e8e2;font-size:12px;font-weight:400}
+#apk:hover{background:#075362}
+@media(max-width:600px){.aktionen>*{width:100%}}
