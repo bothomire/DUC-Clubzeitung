@@ -81,3 +81,27 @@ footer>div,form{gap:4px}
 .online{background:#e2eeec;color:#23635d;margin-bottom:32px}
 .original{font-size:13px;color:#245968;line-height:32px;text-underline-offset:3px;align-self:center}
 @media(max-width:440px){.download,.online{font-size:13px;gap:4px}.download small{font-size:11px}.original{font-size:12px}}
+.filterwahl,#jumps{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#jumps{padding:14px 20px 0;justify-content:center}
+#reader #first,#reader #last{font-size:20px;padding:0 8px}
+#reader #prefs{font-size:21px}
+#optionen{width:min(420px,95vw)}
+#optionen section{padding:22px;display:grid;gap:17px}
+#optionen label{color:white;font-size:16px}
+#optionen select{margin:0;font:inherit;width:100%}
+#optionen p{color:#c3dadf;font-size:14px;line-height:1.55}
+#optionen input{accent-color:var(--mint);vertical-align:middle;width:19px;height:19px}
+.leaf{position:relative;min-width:0;flex:1}
+#buch .leaf img{width:100%;height:100%;display:block}
+.leaf a{position:absolute;cursor:pointer;border-radius:2px;touch-action:manipulation}
+.leaf a:hover,.leaf a:focus-visible,.highlight .leaf a{background:#0bbdb532;box-shadow:inset 0 -2px #048578ad}
+#buch.zwei:after{pointer-events:none}
+.turn{position:fixed;z-index:3;pointer-events:none;perspective:1600px;overflow:hidden}
+.turn img,.turn .sheet{position:absolute;top:0;height:100%;object-fit:fill}
+.turn .sheet{transform-style:preserve-3d}
+.sheet img,.fold{inset:0;width:100%;backface-visibility:hidden}
+.sheet .rear{transform:rotateY(180deg)}
+.fold{position:absolute;background:linear-gradient(90deg,#00152466,transparent 28%,#fff5 75%,#08213030)}
+@media(max-width:850px){.filter{flex-wrap:wrap}.filterwahl label{font-size:0}.filterwahl select{margin:0;font-size:14px}.filterwahl{gap:7px}}
+@media(max-width:680px){#reader>nav{flex-wrap:wrap;justify-content:center}#reader>nav strong{font-size:12px}#reader #back{margin:0}#reader footer{gap:4px}#reader #first,#reader #last{min-width:30px;font-size:16px}#reader footer>div{gap:3px}#reader nav button{min-width:32px;padding:0 6px}}
+@media(max-width:510px){#reader>nav strong{order:-1;flex-basis:100%;text-align:center}#reader footer{flex-direction:column}#reader footer button,#reader #seite{height:34px}#reader>nav button{height:35px}#reader #jumps button{font-size:12px}.filterwahl select{font-size:13px;padding:9px 5px}}

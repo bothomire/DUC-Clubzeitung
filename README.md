@@ -14,7 +14,7 @@ Die Download-Schaltflächen verwenden unveränderte Kopien der Vereins-PDFs im O
    git clone --depth 1 https://github.com/bothomire/DUC-Clubzeitung.git
    ```
 
-2. Den Inhalt des Projektordners auf den Webserver in das Verzeichnis `/clubzeitung/` kopieren. Dazu gehören `index.html`, `katalog.js`, `leser.js`, `stil.css`, `logo.png`, `see.jpg`, `lesesee.jpg` und die vollständigen Ordner `hefte/` und `pdf/`. Den versteckten Ordner `.git` nicht hochladen. Es werden weder Datenbank noch Build-Schritt benötigt.
+2. Den Inhalt des Projektordners auf den Webserver in das Verzeichnis `/clubzeitung/` kopieren. Dazu gehören `index.html`, `katalog.js`, `leser.js`, `links.js`, `stil.css`, `logo.png`, `see.jpg`, `lesesee.jpg` und die vollständigen Ordner `hefte/` und `pdf/`. Den versteckten Ordner `.git` nicht hochladen. Es werden weder Datenbank noch Build-Schritt benötigt.
 3. Für die endgültige Vereinsfassung in `index.html` den Absatz mit der Klasse `vorschau` und den Titelzusatz „Vorschau · “ entfernen. Falls Suchmaschinen das Archiv aufnehmen sollen, auch die Zeile mit `name="robots"` entfernen.
 4. Die Seite direkt unter `/clubzeitung/index.html` testen. In Joomla einen Menülink dorthin setzen oder im HTML-Modus eines Beitrags einbetten.
 
@@ -32,3 +32,9 @@ Wenn der Editor das iframe entfernt, kann der direkte Link verwendet werden. Bei
 In `katalog.js` einen Eintrag mit Kennung und Seitenzahl ergänzen, etwa `{"id":"2027-1","pages":32}`. Die neueste Ausgabe steht zuerst. Im zugehörigen Ordner `hefte/2027-1/` liegen `cover.jpg`, die Seiten `1.jpg` bis `32.jpg` und unter `mini/` gleichnamige Vorschaubilder. Keine führenden Nullen verwenden. Jede Heftseite einzeln im Hochformat ablegen.
 
 Die Rechte an den Heften, Fotos und Vereinszeichen verbleiben bei den jeweiligen Rechteinhabern.
+
+## Leseansicht
+
+Das Zahnrad bietet Blättereffekte, Ton, Vorladen und die Hervorhebung von Links. Der Browser merkt sich diese Einstellungen und die Sortierung lokal. Mit dem Mausrad blättern, im Zoom scrollen oder mit Umschalt + Mausrad blättern.
+
+Die Datei `links.js` enthält für jede Ausgabe die Inhaltsseite (`toc`) und klickbare Flächen (`areas`). Pro Seite ist jede Fläche als [Ziel, links, oben, Breite, Höhe] in Prozent der JPG-Seite erfasst. Eine Zahl als Ziel öffnet eine Heftseite, eine HTTPS- oder mailto-Adresse einen externen Link. Bei Layoutänderungen die Flächen mitprüfen. Die JPGs selbst enthalten keine Hyperlinks.

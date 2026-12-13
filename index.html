@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Vorschau · Clubzeitung · DUC Goch</title>
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="stil.css?v=see1">
+<link rel="stylesheet" href="stil.css?v=blatt1">
 <body>
 <main id="archiv">
 <header>
@@ -17,21 +17,32 @@
 <button id="start"></button>
 </div></header>
 <section class="innen">
-<div class="filter"><h2>Alle Ausgaben</h2><label>Jahrgang <select id="jahr"><option value="">Alle Jahre</option></select></label></div>
+<div class="filter"><h2>Alle Ausgaben</h2><div class="filterwahl"><label>Jahrgang <select id="jahr"><option value="">Alle Jahre</option></select></label>
+<label>Sortierung <select id="sort"><option value="desc">Neueste zuerst</option><option value="asc">Älteste zuerst</option></select></label></div></div>
 <div id="liste"></div>
 </section>
 </main>
 <main id="reader" hidden>
 <nav><button id="back" title="Zum Archiv" aria-label="Zum Archiv">← Archiv</button><strong id="titel"></strong>
+<button id="inhalt">Inhalt</button>
+<button id="prefs" aria-label="Blättereffekt und Ton" title="Blättereffekt und Ton">⚙</button>
 <button id="index" title="Seitenübersicht" aria-label="Seitenübersicht">▦</button>
 <button id="mode"></button><button id="fs" title="Vollbild" aria-label="Vollbild">⛶</button></nav>
 <div id="feld"><div id="buch"></div></div>
 <div id="fehler" role="alert" hidden>Eine Seite konnte nicht geladen werden. <button id="retry">Erneut versuchen</button></div>
 <footer>
-<div><button id="prev" aria-label="Zurückblättern">‹</button><form id="sprung"><input id="seite" aria-label="Seitenzahl" type="number" min="1" required><span id="gesamt"></span></form><button id="next" aria-label="Weiterblättern">›</button></div>
+<div><button id="first" title="Titelseite" aria-label="Zur Titelseite">|‹</button><button id="prev" aria-label="Zurückblättern">‹</button><form id="sprung"><input id="seite" aria-label="Seitenzahl" type="number" min="1" required><span id="gesamt"></span></form><button id="next" aria-label="Weiterblättern">›</button><button id="last" aria-label="Zur letzten Seite" title="Letzte Seite">›|</button></div>
 <div><button id="minus" aria-label="Verkleinern">−</button><button id="reset" title="Zoom zurücksetzen"></button><button id="plus" aria-label="Vergrößern">+</button><button id="fit" title="Auf Breite zoomen">Breite</button></div>
 </footer>
-<dialog id="uebersicht"><nav><strong>Seitenübersicht</strong><button id="close" aria-label="Schließen">×</button></nav><div id="thumbs"></div></dialog>
+<dialog id="optionen" aria-label="Leseeinstellungen"><nav><strong>Lesen und Blättern</strong><button id="done" aria-label="Schließen">×</button></nav>
+<section><label for="effekt">Seitenwechsel</label>
+<select id="effekt"><option value="magazine">Magazin</option><option value="book">Buch</option><option value="album">Album</option><option value="notebook">Notizbuch</option><option value="slider">Schieben</option><option value="cards">Karten</option><option value="coverflow">Coverflow</option><option value="one">Einzelseite</option><option value="off">Ohne Animation</option></select>
+<label><input type="checkbox" id="sound"> Papiergeräusch</label>
+<label><input type="checkbox" id="preload"> Nachbarseiten vorladen</label>
+<label><input type="checkbox" id="showlinks"> Links hervorheben</label>
+<p>Mit dem Mausrad blättern, im Zoom scrollen. Umschalt + Mausrad blättert auch im Zoom.</p>
+<p>Pos1 öffnet die Titelseite, Ende die letzte Seite. Im Inhaltsverzeichnis führt ein Klick zum Artikel.</p></section></dialog>
+<dialog id="uebersicht"><nav><strong>Seitenübersicht</strong><button id="close" aria-label="Schließen">×</button></nav><div id="jumps"><button data-j="cover">Titelseite</button><button data-j="first">Erste Innenseite</button><button data-j="toc">Inhalt</button><button data-j="last">Letzte Seite</button></div><div id="thumbs"></div></dialog>
 </main>
-<script src="katalog.js?v=26a"></script><script src="leser.js?v=26a"></script>
+<script src="katalog.js?v=26a"></script><script src="links.js?v=blatt1"></script><script src="leser.js?v=blatt1"></script>
 </body></html>
