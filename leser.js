@@ -37,9 +37,9 @@ function list(){
     item.append(link);
    }
   }else{
-   const hint=document.createElement('span');hint.className='online';hint.textContent='Nur online lesen';item.append(hint);
+   const hint=document.createElement('span');hint.className='online';hint.textContent='Keine PDF verfügbar';item.append(hint);
   }
-  $('liste').append(item);
+  offlineButton(b,item);$('liste').append(item);refresh(b);
  }
 }
 $('jahr').onchange=list;
@@ -301,13 +301,13 @@ function turn(old,dir){
  });
 }
 
-list();
+list();initOffline();
 
 const sharing=$('shareBox'),pick=$('pick'),address=$('address');
 function pageTitle(){return 'DUC-Goch Clubzeitung · '+title(book)+' · Seite '+pick.value}
 function updateLink(){
- const base=location.protocol==='file:'?'https://bothomire.github.io/DUC-Clubzeitung/':location.origin+location.pathname;
- address.value=base+'#'+book.id+'/'+pick.value+'/lesen';
+ const base=location.protocol==='file:'?'https://bothomire.github.io/DUC-Clubzeitung/':new URL('./',location.href).href;
+ address.value=base+'s/'+book.id+'/'+pick.value+'.html';
  $('wa').href='https://wa.me/?text='+encodeURIComponent(pageTitle()+'\n'+address.value);
  $('feedback').textContent='';
 }

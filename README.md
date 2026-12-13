@@ -38,3 +38,11 @@ Die Rechte an den Heften, Fotos und Vereinszeichen verbleiben bei den jeweiligen
 Das Zahnrad bietet Blättereffekte, Ton, Vorladen und die Hervorhebung von Links. Der Browser merkt sich diese Einstellungen und die Sortierung lokal. Mit dem Mausrad blättern, im Zoom scrollen oder mit Umschalt + Mausrad blättern.
 
 Die Datei `links.js` enthält für jede Ausgabe die Inhaltsseite (`toc`) und klickbare Flächen (`areas`). Pro Seite ist jede Fläche als [Ziel, links, oben, Breite, Höhe] in Prozent der JPG-Seite erfasst. Eine Zahl als Ziel öffnet eine Heftseite, eine HTTPS- oder mailto-Adresse einen externen Link. Bei Layoutänderungen die Flächen mitprüfen. Die JPGs selbst enthalten keine Hyperlinks.
+
+## Android und Teilen
+
+Die Website über HTTPS bereitstellen. In Chrome „App installieren“ oder das Browsermenü nutzen. Offline speichern lädt das ausgewählte Heft samt Seitenübersicht in den Browserspeicher. Beim ersten Start ist eine Verbindung erforderlich. Die App während des Downloads geöffnet lassen. Browser können bei Platzmangel gespeicherte Daten entfernen. Zum Aktualisieren eines lokal gespeicherten Hefts dieses entfernen und erneut speichern.
+
+Nach Änderungen am Katalog oder an Seiten mit Python 3 und ffmpeg im Projektordner `python build_previews.py https://bothomire.github.io/DUC-Clubzeitung/` ausführen. Beim Umzug die öffentliche Basisadresse anpassen. Das erzeugt die statischen Linkvorschauen in s/, Größen in sizes.js und das kleine App-Symbol. Die HTML-Dateien benötigen für die Vorschau absolute Bildadressen. Der Leser unterstützt weiterhin die alten QR-Links.
+
+Bei neuen Versionen die Cache-Version in sw.js hochzählen und die Liste der Dateien einschließlich Versionsparametern mit index.html abgleichen. Bereits gespeicherte Ausgaben bleiben bei App-Updates erhalten.
