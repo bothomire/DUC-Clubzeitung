@@ -1,11 +1,11 @@
-const shell='duc-goch-reader-v3';
+const shell='duc-goch-reader-v4';
 const root=self.registration.scope;
 const absolute=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const catalog=await fetch(absolute('katalog.js?v=app3'));
  const books=JSON.parse((await catalog.text()).split('=',2)[1].trim().replace(/;$/,''));
  const cache=await caches.open(shell);
- await cache.addAll(['./','app.webmanifest','logo.png','icon192.png','see.jpg','lesesee.jpg',
+ await cache.addAll(['./','app.webmanifest','logo.png','club-192.png','club-512.png','see.jpg','lesesee.jpg',
  'stil.css?v=app2','katalog.js?v=app3','links.js?v=teilen1','sizes.js','offline.js?v=app1','leser.js?v=app3',
  ...books.map(b=>'hefte/'+b.id+'/cover.jpg')].map(absolute));
  await self.skipWaiting();

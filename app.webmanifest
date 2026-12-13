@@ -1,6 +1,6 @@
 {
- "name":"DUC-Goch Clubzeitung",
- "short_name":"DUC Goch",
+ "name":"clubzeitung",
+ "short_name":"clubzeitung",
  "lang":"de",
  "start_url":"./",
  "scope":"./",
@@ -8,7 +8,7 @@
  "background_color":"#f3f6f5",
  "theme_color":"#062532",
  "icons":[
-  {"src":"icon192.png","sizes":"192x192","type":"image/png"},
-  {"src":"logo.png","sizes":"512x512","type":"image/png"}
+  {"src":"club-192.png","sizes":"192x192","type":"image/png"},
+  {"src":"club-512.png","sizes":"512x512","type":"image/png"}
  ]
 }
