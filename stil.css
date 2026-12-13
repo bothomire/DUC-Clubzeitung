@@ -105,3 +105,10 @@ footer>div,form{gap:4px}
 @media(max-width:850px){.filter{flex-wrap:wrap}.filterwahl label{font-size:0}.filterwahl select{margin:0;font-size:14px}.filterwahl{gap:7px}}
 @media(max-width:680px){#reader>nav{flex-wrap:wrap;justify-content:center}#reader>nav strong{font-size:12px}#reader #back{margin:0}#reader footer{gap:4px}#reader #first,#reader #last{min-width:30px;font-size:16px}#reader footer>div{gap:3px}#reader nav button{min-width:32px;padding:0 6px}}
 @media(max-width:510px){#reader>nav strong{order:-1;flex-basis:100%;text-align:center}#reader footer{flex-direction:column}#reader footer button,#reader #seite{height:34px}#reader>nav button{height:35px}#reader #jumps button{font-size:12px}.filterwahl select{font-size:13px;padding:9px 5px}}
+
+#shareBox{width:min(390px,94vw);height:auto;max-height:92dvh;background:#062532;color:white;padding:0}
+#shareBox section{display:grid;grid-template-columns:100%;gap:12px;padding:20px}
+#shareBox input,#shareBox select,#wa{font:inherit;padding:10px;border-radius:8px;min-width:0;width:100%;box-sizing:border-box}
+#wa{text-align:center;background:#79ebce;color:#052332;text-decoration:none;font-weight:bold}
+#feedback:empty{display:none}
+@media(max-width:390px){#reader>nav{gap:3px}#reader>nav button{font-size:13px;padding:0 4px;min-width:29px}}

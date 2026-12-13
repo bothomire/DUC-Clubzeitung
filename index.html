@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Vorschau · Clubzeitung · DUC Goch</title>
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="stil.css?v=blatt1">
+<link rel="stylesheet" href="stil.css?v=teilen1">
 <body>
 <main id="archiv">
 <header>
@@ -25,7 +25,7 @@
 <main id="reader" hidden>
 <nav><button id="back" title="Zum Archiv" aria-label="Zum Archiv">← Archiv</button><strong id="titel"></strong>
 <button id="inhalt">Inhalt</button>
-<button id="prefs" aria-label="Blättereffekt und Ton" title="Blättereffekt und Ton">⚙</button>
+<button id="teilen">Teilen</button><button id="prefs" aria-label="Blättereffekt und Ton" title="Blättereffekt und Ton">⚙</button>
 <button id="index" title="Seitenübersicht" aria-label="Seitenübersicht">▦</button>
 <button id="mode"></button><button id="fs" title="Vollbild" aria-label="Vollbild">⛶</button></nav>
 <div id="feld"><div id="buch"></div></div>
@@ -34,6 +34,13 @@
 <div><button id="first" title="Titelseite" aria-label="Zur Titelseite">|‹</button><button id="prev" aria-label="Zurückblättern">‹</button><form id="sprung"><input id="seite" aria-label="Seitenzahl" type="number" min="1" required><span id="gesamt"></span></form><button id="next" aria-label="Weiterblättern">›</button><button id="last" aria-label="Zur letzten Seite" title="Letzte Seite">›|</button></div>
 <div><button id="minus" aria-label="Verkleinern">−</button><button id="reset" title="Zoom zurücksetzen"></button><button id="plus" aria-label="Vergrößern">+</button><button id="fit" title="Auf Breite zoomen">Breite</button></div>
 </footer>
+<dialog id="shareBox" aria-label="Seite teilen">
+<nav><strong>Seite teilen</strong><button id="dismiss" aria-label="Schließen">×</button></nav>
+<section><label id="issue" for="pick"></label><select id="pick"></select>
+<a id="wa" target="_blank" rel="noopener noreferrer">Über WhatsApp teilen ↗</a>
+<button id="systemShare">Weitere Apps …</button>
+<input id="address" readonly aria-label="Seitenlink"><button id="copyLink">Link kopieren</button>
+<span id="feedback" role="status"></span></section></dialog>
 <dialog id="optionen" aria-label="Leseeinstellungen"><nav><strong>Lesen und Blättern</strong><button id="done" aria-label="Schließen">×</button></nav>
 <section><label for="effekt">Seitenwechsel</label>
 <select id="effekt"><option value="magazine">Magazin</option><option value="book">Buch</option><option value="album">Album</option><option value="notebook">Notizbuch</option><option value="slider">Schieben</option><option value="cards">Karten</option><option value="coverflow">Coverflow</option><option value="one">Einzelseite</option><option value="off">Ohne Animation</option></select>
@@ -44,5 +51,5 @@
 <p>Pos1 öffnet die Titelseite, Ende die letzte Seite. Im Inhaltsverzeichnis führt ein Klick zum Artikel.</p></section></dialog>
 <dialog id="uebersicht"><nav><strong>Seitenübersicht</strong><button id="close" aria-label="Schließen">×</button></nav><div id="jumps"><button data-j="cover">Titelseite</button><button data-j="first">Erste Innenseite</button><button data-j="toc">Inhalt</button><button data-j="last">Letzte Seite</button></div><div id="thumbs"></div></dialog>
 </main>
-<script src="katalog.js?v=26a"></script><script src="links.js?v=blatt1"></script><script src="leser.js?v=blatt1"></script>
+<script src="katalog.js?v=26a"></script><script src="links.js?v=teilen1"></script><script src="leser.js?v=teilen1"></script>
 </body></html>

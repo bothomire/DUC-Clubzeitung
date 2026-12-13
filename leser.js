@@ -44,11 +44,11 @@ function list(){
 }
 $('jahr').onchange=list;
 let returnY=0,opener;
-function openBook(b,at){
+function openBook(b,at,single=false){
  opener=document.activeElement;returnY=scrollY;book=b;
  $('archiv').hidden=true;$('reader').hidden=false;
  $('titel').textContent=title(b);$('seite').max=b.pages;
- manual=effect.value==="one";dual=!manual&&field.clientWidth>field.clientHeight*1.1;
+ manual=single||effect.value==="one";dual=!manual&&field.clientWidth>field.clientHeight*1.1;
  wide=false;zoom=1;go(at||+read(b.id)||1);$('back').focus({preventScroll:true});
 }
 function back(){
@@ -123,7 +123,7 @@ $('index').onclick=()=>{
 };
 $('close').onclick=()=>dialog.close();
 window.addEventListener('keydown',e=>{
- if(!book||dialog.open||prefs.open||e.target.matches('input,select')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!book||dialog.open||prefs.open||sharing.open||e.target.matches('input,select')||e.ctrlKey||e.altKey||e.metaKey)return;
  const act={ArrowRight:()=>flip(1),ArrowLeft:()=>flip(-1),Home:()=>go(1),End:()=>go(book.pages),'+':()=>scale(zoom*1.25),'-':()=>scale(zoom/1.25),'0':()=>scale(1),Escape:()=>{if(!document.fullscreenElement)back()}};
  if(act[e.key]){e.preventDefault();act[e.key]()}
 });
@@ -232,7 +232,7 @@ function rustle(){
 }
 let wheel=0,lastWheel=0,lockUntil=0;
 field.addEventListener('wheel',e=>{
- if(e.ctrlKey||e.metaKey||!book||dialog.open||prefs.open)return;
+ if(e.ctrlKey||e.metaKey||!book||dialog.open||prefs.open||sharing.open)return;
  if(zoom>1.001&&!e.shiftKey)return;
  const dy=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
  if(!dy)return;e.preventDefault();
@@ -302,5 +302,39 @@ function turn(old,dir){
 }
 
 list();
-const [id,num]=location.hash.slice(1).split('/'),initial=books.find(b=>b.id===id);
-if(initial)openBook(initial,+num);
+
+const sharing=$('shareBox'),pick=$('pick'),address=$('address');
+function pageTitle(){return 'DUC-Goch Clubzeitung · '+title(book)+' · Seite '+pick.value}
+function updateLink(){
+ const base=location.protocol==='file:'?'https://bothomire.github.io/DUC-Clubzeitung/':location.origin+location.pathname;
+ address.value=base+'#'+book.id+'/'+pick.value+'/lesen';
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(pageTitle()+'\n'+address.value);
+ $('feedback').textContent='';
+}
+function sharePage(){
+ $('issue').textContent=title(book);
+ pick.replaceChildren();
+ for(let i=page;i<page+count;i++)pick.add(new Option('Seite '+i,i,false,i===selected));
+ $('systemShare').hidden=!navigator.share;
+ updateLink();sharing.showModal();
+}
+pick.onchange=updateLink;
+$('teilen').onclick=sharePage;
+$('dismiss').onclick=()=>sharing.close();
+$('copyLink').onclick=async()=>{
+ try{await navigator.clipboard.writeText(address.value);$('feedback').textContent='Link kopiert'}
+ catch{address.focus();address.select();$('feedback').textContent='Bitte den markierten Link kopieren.'}
+};
+$('systemShare').onclick=async()=>{
+ try{await navigator.share({title:pageTitle(),text:pageTitle(),url:address.value})}
+ catch(e){if(e.name!=='AbortError')$('feedback').textContent='Bitte den Link kopieren.'}
+};
+function openLink(){
+ const [id,num,action]=location.hash.slice(1).split('/'),initial=books.find(b=>b.id===id);
+ if(!initial)return;
+ for(const modal of [sharing,dialog,prefs])if(modal.open)modal.close();
+ openBook(initial,+num,action==='lesen'||action==='teilen');
+ if(action==='teilen')sharePage();
+}
+window.addEventListener('hashchange',openLink);
+openLink();
