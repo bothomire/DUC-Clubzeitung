@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id), books=window.hefte;
+const $=id=>document.getElementById(id), books=window.hefte.filter(b=>!b.hidden);
 const field=$('feld'),paper=$('buch'),dialog=$('uebersicht');
 const title=b=>'Ausgabe '+b.id.replace('-',' / '), path=(b,i)=>'hefte/'+b.id+'/'+i+'.jpg';
 const memory={};
@@ -10,7 +10,9 @@ $('sort').value=read('sort')||'desc';
 $('sort').onchange=()=>{save('sort',$('sort').value);list()};
 const years=[...new Set(books.map(b=>b.id.slice(0,4)))];
 for(const y of years)$('jahr').add(new Option(y,y));
-$('info').textContent=books.length+' Ausgaben  ·  '+years.at(-1)+' – '+years[0];
+$('info').textContent=books.length===0?'Keine Ausgaben verfügbar':
+ books.length+(books.length===1?' Ausgabe':' Ausgaben')+'  ·  '+(years.length===1?years[0]:years.at(-1)+' – '+years[0]);
+$('start').hidden=!books.length;
 function list(){
  const year=$('jahr').value;
  const last=books.find(b=>b.id===read('last'));
@@ -330,7 +332,7 @@ $('systemShare').onclick=async()=>{
  catch(e){if(e.name!=='AbortError')$('feedback').textContent='Bitte den Link kopieren.'}
 };
 function openLink(){
- const [id,num,action]=location.hash.slice(1).split('/'),initial=books.find(b=>b.id===id);
+ const [id,num,action]=location.hash.slice(1).split('/'),initial=window.hefte.find(b=>b.id===id);
  if(!initial)return;
  for(const modal of [sharing,dialog,prefs])if(modal.open)modal.close();
  openBook(initial,+num,action==='lesen'||action==='teilen');

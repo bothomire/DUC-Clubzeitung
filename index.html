@@ -18,9 +18,14 @@
 <p id="info"></p>
 <div class="aktionen">
 <button id="start"></button>
-<a id="apk" href="android/DUC-Goch-Clubzeitung-1.0.apk" download>
+<a hidden id="apk" href="android/DUC-Goch-Clubzeitung-1.0.apk" download>
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
 <span>Android-App herunterladen<small>APK 1.0 · 33 KB · ab Android 8</small></span></a>
+<script>
+ // APK 1.0 uses the standard Android WebView user agent.
+ const androidView=/Android/i.test(navigator.userAgent)&&/;\s*wv\b/i.test(navigator.userAgent);
+ if(!androidView)document.getElementById('apk').hidden=false;
+</script>
 <button id="install" hidden>Web-App installieren</button>
 </div>
 </div></header>
@@ -59,5 +64,5 @@
 <p>Pos1 öffnet die Titelseite, Ende die letzte Seite. Im Inhaltsverzeichnis führt ein Klick zum Artikel.</p></section></dialog>
 <dialog id="uebersicht"><nav><strong>Seitenübersicht</strong><button id="close" aria-label="Schließen">×</button></nav><div id="jumps"><button data-j="cover">Titelseite</button><button data-j="first">Erste Innenseite</button><button data-j="toc">Inhalt</button><button data-j="last">Letzte Seite</button></div><div id="thumbs"></div></dialog>
 </main>
-<script src="katalog.js?v=26a"></script><script src="links.js?v=teilen1"></script><script src="sizes.js"></script><script src="offline.js?v=app1"></script><script src="leser.js?v=app1"></script>
+<script src="katalog.js?v=app3"></script><script src="links.js?v=teilen1"></script><script src="sizes.js"></script><script src="offline.js?v=app1"></script><script src="leser.js?v=app3"></script>
 </body></html>

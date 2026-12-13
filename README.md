@@ -46,3 +46,9 @@ Die Website über HTTPS bereitstellen. In Chrome „App installieren“ oder das
 Nach Änderungen am Katalog oder an Seiten mit Python 3 und ffmpeg im Projektordner `python build_previews.py https://bothomire.github.io/DUC-Clubzeitung/` ausführen. Beim Umzug die öffentliche Basisadresse anpassen. Das erzeugt die statischen Linkvorschauen in s/, Größen in sizes.js und das kleine App-Symbol. Die HTML-Dateien benötigen für die Vorschau absolute Bildadressen. Der Leser unterstützt weiterhin die alten QR-Links.
 
 Bei neuen Versionen die Cache-Version in sw.js hochzählen und die Liste der Dateien einschließlich Versionsparametern mit index.html abgleichen. Bereits gespeicherte Ausgaben bleiben bei App-Updates erhalten.
+
+## Sichtbarkeit selbst verwalten
+
+In [katalog.js](katalog.js) die Ausgabe anhand ihrer id suchen und beim Eintrag "hidden" den Wert ändern. Mit `true` verschwindet sie aus Übersicht, Jahrgangsfilter, Zähler und Weiterlesen. Mit `false` erscheint sie wieder. Ohne Eintrag ist ein Heft sichtbar. Den Wert ohne Anführungszeichen schreiben und das Komma stehen lassen. Nach dem Speichern auf GitHub die Veröffentlichung abwarten und die Übersicht online neu öffnen.
+
+Dies ist keine Zugriffssperre. Direktlinks, QR-Codes, gespeicherte Kopien, PDFs und Bilder bleiben verfügbar. Unveröffentlichte oder vertrauliche Entwürfe außerhalb des öffentlichen Repositorys aufbewahren.

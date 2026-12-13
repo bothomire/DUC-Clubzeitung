@@ -1,12 +1,12 @@
-const shell='duc-goch-reader-v2';
+const shell='duc-goch-reader-v3';
 const root=self.registration.scope;
 const absolute=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
- const catalog=await fetch(absolute('katalog.js?v=26a'));
+ const catalog=await fetch(absolute('katalog.js?v=app3'));
  const books=JSON.parse((await catalog.text()).split('=',2)[1].trim().replace(/;$/,''));
  const cache=await caches.open(shell);
  await cache.addAll(['./','app.webmanifest','logo.png','icon192.png','see.jpg','lesesee.jpg',
- 'stil.css?v=app2','katalog.js?v=26a','links.js?v=teilen1','sizes.js','offline.js?v=app1','leser.js?v=app1',
+ 'stil.css?v=app2','katalog.js?v=app3','links.js?v=teilen1','sizes.js','offline.js?v=app1','leser.js?v=app3',
  ...books.map(b=>'hefte/'+b.id+'/cover.jpg')].map(absolute));
  await self.skipWaiting();
 })()));
@@ -19,7 +19,19 @@ self.addEventListener('fetch',e=>{
  if(req.method!=='GET'||!req.url.startsWith(root))return;
  const rel=req.url.slice(root.length).split('?')[0];
  const page=rel.match(/^hefte\/([0-9-]+)\/(mini\/)?\d+\.jpg$/);
- if(page){
+ if(rel==='katalog.js'){
+  e.respondWith((async()=>{
+   const cache=await caches.open(shell);
+   try{
+    const response=await fetch(req,{cache:'no-cache'});
+    if(response.ok){
+     await cache.put(req,response.clone()).catch(()=>{});
+     return response;
+    }
+   }catch{}
+   return await cache.match(req)||Response.error();
+  })());
+ }else if(page){
   e.respondWith(caches.match(req,{cacheName:'duc-goch-issue-'+page[1]}).then(hit=>hit||fetch(req)));
  }else if(!rel||rel==='index.html'||/^(s\/|pdf\/)/.test(rel)){
   if(rel.startsWith('pdf/'))return;
