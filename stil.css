@@ -109,6 +109,8 @@ footer>div,form{gap:4px}
 #shareBox{width:min(390px,94vw);height:auto;max-height:92dvh;background:#062532;color:white;padding:0}
 #shareBox section{display:grid;grid-template-columns:100%;gap:12px;padding:20px}
 #shareBox input,#shareBox select,#wa{font:inherit;padding:10px;border-radius:8px;min-width:0;width:100%;box-sizing:border-box}
+#shareBox input,#shareBox select{background:#fff;color:#103749;border:1px solid #c0d0d1;margin:0}
+#address{cursor:text}
 #wa{text-align:center;background:#79ebce;color:#052332;text-decoration:none;font-weight:bold}
 #feedback:empty{display:none}
 @media(max-width:390px){#reader>nav{gap:3px}#reader>nav button{font-size:13px;padding:0 4px;min-width:29px}}
