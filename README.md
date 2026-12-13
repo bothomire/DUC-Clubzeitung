@@ -52,3 +52,7 @@ Bei neuen Versionen die Cache-Version in sw.js hochzählen und die Liste der Dat
 In [katalog.js](katalog.js) die Ausgabe anhand ihrer id suchen und beim Eintrag "hidden" den Wert ändern. Mit `true` verschwindet sie aus Übersicht, Jahrgangsfilter, Zähler und Weiterlesen. Mit `false` erscheint sie wieder. Ohne Eintrag ist ein Heft sichtbar. Den Wert ohne Anführungszeichen schreiben und das Komma stehen lassen. Nach dem Speichern auf GitHub die Veröffentlichung abwarten und die Übersicht online neu öffnen.
 
 Dies ist keine Zugriffssperre. Direktlinks, QR-Codes, gespeicherte Kopien, PDFs und Bilder bleiben verfügbar. Unveröffentlichte oder vertrauliche Entwürfe außerhalb des öffentlichen Repositorys aufbewahren.
+
+## Android-Updates ab Version 1.2
+
+Beim App-Start liest die APK android/latest.properties. Neue APKs mit identischer Paket-ID und demselben Schlüssel signieren. Die interne Versionsnummer bei jeder Veröffentlichung erhöhen. APK und Versionsdatei gemeinsam veröffentlichen. code und name entsprechen versionCode und versionName der APK, file ist der Dateiname im Ordner android, sha256 die SHA-256-Prüfsumme in Kleinbuchstaben und notes ein kurzer einzeiliger Hinweis. Auch den Download in index.html aktualisieren. Der Updatekanal der APK zeigt auf https://bothomire.github.io/DUC-Clubzeitung/android/ und bleibt auch bei einer Kopie der Website dort.
