@@ -1,4 +1,4 @@
-const shell='duc-goch-reader-v6';
+const shell='duc-goch-reader-v7';
 const root=self.registration.scope;
 const absolute=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -6,8 +6,9 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const books=JSON.parse((await catalog.text()).split('=',2)[1].trim().replace(/;$/,''));
  const cache=await caches.open(shell);
  await cache.addAll(['./','app.webmanifest','logo.png','club-192.png','club-512.png','see.jpg','lesesee.jpg',
- 'stil.css?v=app6','katalog.js?v=app3','links.js?v=teilen1','sizes.js','offline.js?v=app1','leser.js?v=app6',
+ 'stil.css?v=app7','katalog.js?v=app3','links.js?v=teilen1','sizes.js','offline.js?v=app1','leser.js?v=app7',
  ...books.map(b=>'hefte/'+b.id+'/cover.jpg')].map(absolute));
+ await Promise.allSettled(['modus.txt','liste.json'].map(name=>cache.add(absolute('titelbilder/'+name))));
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -19,7 +20,7 @@ self.addEventListener('fetch',e=>{
  if(req.method!=='GET'||!req.url.startsWith(root))return;
  const rel=req.url.slice(root.length).split('?')[0];
  const page=rel.match(/^hefte\/([0-9-]+)\/(mini\/)?\d+\.jpg$/);
- if(rel==='katalog.js'){
+ if(rel==='katalog.js'||rel.startsWith('titelbilder/')){
   e.respondWith((async()=>{
    const cache=await caches.open(shell);
    try{

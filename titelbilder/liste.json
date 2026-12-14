@@ -1,0 +1,16 @@
+---
+layout: null
+---
+[
+{% assign first_photo = true %}
+{% for file in site.static_files %}
+{% assign folder = file.path | split: '/' %}
+{% assign ext = file.extname | downcase %}
+{% if folder.size == 3 and folder[1] == 'titelbilder' %}
+{% if ext == '.jpg' or ext == '.jpeg' %}
+{% unless first_photo %},{% endunless %}{{ file.name | jsonify }}
+{% assign first_photo = false %}
+{% endif %}
+{% endif %}
+{% endfor %}
+]

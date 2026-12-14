@@ -341,34 +341,67 @@ function openLink(){
 window.addEventListener('hashchange',openLink);
 openLink();
 
-function dailyImage(items,display){
- if(!items.length)return;
- let timer,last;
- function update(){
-  clearTimeout(timer);
-  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
-  const day=Date.UTC(y,m,d)/86400000;
-  const item=items[day%items.length];
-  if(item!==last){display(item);last=item}
-  timer=setTimeout(update,Math.max(1000,new Date(y,m,d+1)-now+100));
- }
- window.addEventListener('pageshow',update);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
- update();
-}
 
-dailyImage(books,b=>{
- const btn=$('tagesheft'),img=btn.querySelector('img'),src=path(b,'cover');
- const header=btn.closest('header');
- btn.hidden=true;
- header.classList.remove('mitHeft');
- img.onload=()=>{
-  btn.hidden=false;
-  header.style.setProperty('--titelbild','url("'+src+'")');
-  header.classList.add('mitHeft');
+// Local calendar days keep the rotation stable across time changes.
+function dailyChoice(day,mode,photos,issues){
+ const mix=mode==='beides'&&photos.length&&issues.length;
+ const index=mix?Math.floor(day/2):day;
+ if(photos.length&&(!issues.length||mode==='fotos'||(mix&&day%2===0)))
+  return {photo:photos[index%photos.length]};
+ return {issue:issues[index%issues.length]};
+}
+let dayTimer,dayRequest=0;
+async function dailyImage(){
+ clearTimeout(dayTimer);
+ const request=++dayRequest;
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+ const day=Date.UTC(y,m,d)/86400000;
+ dayTimer=setTimeout(dailyImage,Math.max(1000,new Date(y,m,d+1)-now+100));
+ const config=async(name)=>{
+  const response=await fetch('titelbilder/'+name,{cache:'no-cache'});
+  if(!response.ok)throw Error();
+  return response.text();
  };
- btn.onclick=()=>openBook(b,1);
- btn.querySelector('span').textContent=b.id.replace('-',' / ')+'  ↗';
- btn.setAttribute('aria-label','Titelbild des Tages · '+title(b)+' öffnen');
- img.src=src;
-});
+ const [mode,photos]=await Promise.all([
+  config('modus.txt').then(s=>s.trim().toLowerCase()).catch(()=>read('titleMode')||'beides'),
+  config('liste.json').then(JSON.parse).then(list=>list.filter(n=>typeof n==='string'&&/^[^/\\]+\.jpe?g$/i.test(n)).sort()).catch(()=>['see.jpg'])
+ ]);
+ if(request!==dayRequest)return;
+ save('titleMode',mode);
+ const btn=$('tagesheft'),img=btn.querySelector('img'),header=btn.closest('header');
+ function clear(){
+  btn.hidden=true;
+  header.classList.remove('mitHeft','mitFoto');
+  header.style.removeProperty('--titelbild');
+ }
+ function showCover(b){
+  clear();
+  if(!b)return;
+  const src=path(b,'cover');
+  img.onload=()=>{
+   if(request!==dayRequest)return;
+   btn.hidden=false;
+   header.style.setProperty('--titelbild','url("'+src+'")');
+   header.classList.add('mitHeft');
+  };
+  btn.onclick=()=>openBook(b,1);
+  btn.querySelector('span').textContent=b.id.replace('-',' / ')+'  ↗';
+  btn.setAttribute('aria-label','Titelbild des Tages · '+title(b)+' öffnen');
+  img.src=src;
+ }
+ const {photo,issue}=dailyChoice(day,mode,photos,books);
+ if(!photo){showCover(issue);return}
+ const src='titelbilder/'+encodeURIComponent(photo);
+ const background=new Image();
+ background.onload=()=>{
+  if(request!==dayRequest)return;
+  clear();
+  header.style.setProperty('--titelbild','url("'+src+'")');
+  header.classList.add('mitFoto');
+ };
+ background.onerror=()=>{if(request===dayRequest)showCover(books[day%books.length])};
+ background.src=src;
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)dailyImage()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyImage()});
+dailyImage();
