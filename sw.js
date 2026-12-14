@@ -1,4 +1,4 @@
-const shell='duc-goch-reader-v8';
+const shell='duc-goch-reader-v9';
 const root=self.registration.scope;
 const absolute=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{

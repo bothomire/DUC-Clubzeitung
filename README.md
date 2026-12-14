@@ -55,7 +55,7 @@ Dies ist keine Zugriffssperre. Direktlinks, QR-Codes, gespeicherte Kopien, PDFs 
 
 ## Android-Updates ab Version 1.2
 
-Beim App-Start liest die APK android/latest.properties. Neue APKs mit identischer Paket-ID und demselben Schlüssel signieren. Die interne Versionsnummer bei jeder Veröffentlichung erhöhen. APK und Versionsdatei gemeinsam veröffentlichen. code und name entsprechen versionCode und versionName der APK, file ist der Dateiname im Ordner android, sha256 die SHA-256-Prüfsumme in Kleinbuchstaben und notes ein kurzer einzeiliger Hinweis. Auch den Download in index.html aktualisieren. Der Updatekanal der APK zeigt auf https://bothomire.github.io/DUC-Clubzeitung/android/ und bleibt auch bei einer Kopie der Website dort.
+Beim App-Start liest die APK android/latest.properties. Neue APKs mit identischer Paket-ID und demselben Schlüssel signieren. Die interne Versionsnummer bei jeder Veröffentlichung erhöhen. APK und Versionsdatei gemeinsam veröffentlichen. code und name entsprechen versionCode und versionName der APK, file ist der Dateiname im Ordner android, sha256 die SHA-256-Prüfsumme in Kleinbuchstaben und notes ein kurzer einzeiliger Hinweis. Auch den Download in index.html aktualisieren. Version 1.2 braucht den direkten GitHub-Download ohne Weiterleitung. Vor dem Domainwechsel auf 1.3 aktualisieren. Ab 1.3 prüft die App zuerst https://bothomire.github.io/DUC-Clubzeitung/android/ und bei Weiterleitung oder Ausfall https://clubzeitung.duc-goch.de/android/.
 
 ## Tägliches Titelbild
 
