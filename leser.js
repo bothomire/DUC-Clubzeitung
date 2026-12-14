@@ -340,3 +340,35 @@ function openLink(){
 }
 window.addEventListener('hashchange',openLink);
 openLink();
+
+function dailyImage(items,display){
+ if(!items.length)return;
+ let timer,last;
+ function update(){
+  clearTimeout(timer);
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+  const day=Date.UTC(y,m,d)/86400000;
+  const item=items[day%items.length];
+  if(item!==last){display(item);last=item}
+  timer=setTimeout(update,Math.max(1000,new Date(y,m,d+1)-now+100));
+ }
+ window.addEventListener('pageshow',update);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+ update();
+}
+
+dailyImage(books,b=>{
+ const btn=$('tagesheft'),img=btn.querySelector('img'),src=path(b,'cover');
+ const header=btn.closest('header');
+ btn.hidden=true;
+ header.classList.remove('mitHeft');
+ img.onload=()=>{
+  btn.hidden=false;
+  header.style.setProperty('--titelbild','url("'+src+'")');
+  header.classList.add('mitHeft');
+ };
+ btn.onclick=()=>openBook(b,1);
+ btn.querySelector('span').textContent=b.id.replace('-',' / ')+'  ↗';
+ btn.setAttribute('aria-label','Titelbild des Tages · '+title(b)+' öffnen');
+ img.src=src;
+});
