@@ -343,6 +343,13 @@ openLink();
 
 
 // Local calendar days keep the rotation stable across time changes.
+function parseTitleMode(text){
+ for(const line of text.split(/\r?\n/)){
+  const value=line.split('#',1)[0].trim().toLowerCase();
+  if(['cover','fotos','beides'].includes(value))return value;
+ }
+ return 'beides';
+}
 function dailyChoice(day,mode,photos,issues){
  const mix=mode==='beides'&&photos.length&&issues.length;
  const index=mix?Math.floor(day/2):day;
@@ -363,7 +370,7 @@ async function dailyImage(){
   return response.text();
  };
  const [mode,photos]=await Promise.all([
-  config('modus.txt').then(s=>s.trim().toLowerCase()).catch(()=>read('titleMode')||'beides'),
+  config('modus.txt').then(parseTitleMode).catch(()=>read('titleMode')||'beides'),
   config('liste.json').then(JSON.parse).then(list=>list.filter(n=>typeof n==='string'&&/^[^/\\]+\.jpe?g$/i.test(n)).sort()).catch(()=>['see.jpg'])
  ]);
  if(request!==dayRequest)return;

@@ -59,6 +59,6 @@ Beim App-Start liest die APK android/latest.properties. Neue APKs mit identische
 
 ## Tägliches Titelbild
 
-In [titelbilder/modus.txt](titelbilder/modus.txt) steht genau ein Wort für alle Geräte. `cover` zeigt sichtbare Hefte, `fotos` die eigenen Fotos und `beides` wechselt tageweise zwischen beiden Gruppen. Ein einziges Foto wiederholt sich an jedem Fototag. Ohne Fotos erscheinen Heftcover. Der Wechsel erfolgt um Mitternacht nach Ortszeit.
+In [titelbilder/modus.txt](titelbilder/modus.txt) gilt die erste gültige Einstellung für alle Geräte. Alles ab # bis zum Zeilenende wird ignoriert. Ohne gültige Einstellung gilt `beides`. `cover` zeigt sichtbare Hefte, `fotos` die eigenen Fotos und `beides` wechselt tageweise zwischen beiden Gruppen. Ein einziges Foto wiederholt sich an jedem Fototag. Ohne Fotos erscheinen Heftcover. Der Wechsel erfolgt um Mitternacht nach Ortszeit.
 
 Öffentliche JPG- oder JPEG-Dateien direkt in [titelbilder](titelbilder/) hochladen. Für Fotos eignen sich Querformate. Keine Unterordner oder Namen mit führendem Punkt oder Unterstrich verwenden. GitHub Pages erzeugt liste.json bei der Veröffentlichung automatisch mit Jekyll. Bei einem Umzug ohne Jekyll die veröffentlichte liste.json als JSON-Array der Dateinamen mitnehmen und bei Änderungen erneuern. Die Heftübersicht zum Aktualisieren online neu öffnen. Das Lesebild bleibt unverändert.
