@@ -1,64 +1,100 @@
 # DUC Goch · Clubzeitungen
 
-Interaktive Vorschau für die Vereinshomepage mit 22 Ausgaben von 2014 bis 2026. Die Ausgaben bis 2025 stammen aus dem [öffentlichen Vereinsarchiv](https://www.duc-goch.de/de/multimedia?view=article&id=28).
+Das digitale Clubzeitungsarchiv des DUC Goch 1974 e. V. umfasst 22 Ausgaben aus den Jahren 2014 bis 2026. Die Hefte lassen sich direkt im Browser lesen. Die Ausgaben bis 2025 stehen zusätzlich als PDF zum Download bereit und verlinken über „Original beim DUC“ auf den Vereinsserver. Die Ausgabe 2026 ist derzeit in der Leseansicht verfügbar.
 
-Die Download-Schaltflächen verwenden unveränderte Kopien der Vereins-PDFs im Ordner `pdf/`. Der Link „Original beim DUC“ führt direkt zum Vereinsserver. Für 2026 gibt es nur die Leseansicht. Sobald das Heft im Vereinsarchiv steht, die öffentliche Datei in `pdf/` kopieren und im Katalog die Felder `pdf`, `original` und `mb` analog zu 2025 ergänzen.
+**[Clubzeitungen öffnen](https://bothomire.github.io/DUC-Clubzeitung/)** · [Archiv auf der Vereinswebsite](https://duc-goch.de/de/multimedia?view=article&id=28)
 
-[Zur Vorschau](https://bothomire.github.io/DUC-Clubzeitung/)
+## Lesen, installieren und offline nutzen
 
-## Auf den Vereinsserver übernehmen
+- Über die Seitenübersicht und die anklickbaren Inhaltsverzeichnisse zu einzelnen Seiten springen. Mit dem Mausrad blättern und beim Zoomen mit **Umschalt + Mausrad** die Seite wechseln.
+- Über das Zahnrad Blättereffekte, Ton, Vorladen und die Hervorhebung klickbarer Links einstellen. Der Browser speichert Einstellungen, Sortierung und Leseposition lokal, sofern er die Speicherung erlaubt.
+- Die Website über HTTPS öffnen und im Browsermenü die Installation als Web-App auswählen, sofern der Browser sie anbietet. Für Android gibt es außerdem eine [separate APK im Repository](android/).
+- Für die Offline-Lektüre das gewünschte Heft öffnen und **Offline speichern** wählen. Beim ersten Start ist eine Internetverbindung erforderlich. Die App während des Downloads geöffnet lassen. Browser können gespeicherte Daten bei Platzmangel löschen. Um eine lokal gespeicherte Ausgabe zu aktualisieren, diese entfernen und erneut speichern.
 
-1. Oben unter **Code → Download ZIP** herunterladen und entpacken. Alternativ mit Git klonen.
+## Ausgaben pflegen
+
+1. In [`katalog.js`](katalog.js) die Ausgabe mit Kennung und Seitenzahl eintragen, etwa `{"id":"2027-1","pages":32}`. Die neueste Ausgabe steht zuerst.
+2. Unter `hefte/2027-1/` das Titelbild als `cover.jpg` und die einzelnen Seiten im Hochformat als `1.jpg` bis `32.jpg` ablegen. Die Miniaturen liegen mit denselben Seitendateinamen im Unterordner `mini/`. Seitennummern ohne führende Nullen schreiben.
+3. In [`links.js`](links.js) die Inhaltsseite (`toc`) und die klickbaren Bereiche (`areas`) pflegen. Jeder Bereich hat das Format `[Ziel, links, oben, Breite, Höhe]`. Die vier Positionswerte sind Prozentangaben relativ zur JPG-Seite. Eine Zahl als Ziel öffnet eine Heftseite. Externe Ziele verwenden HTTPS- oder `mailto:`-Adressen. Nach einer Layoutänderung die betroffenen Bereiche prüfen.
+4. Sobald das Vereins-PDF öffentlich vorliegt, eine unveränderte Kopie unter [`pdf/`](pdf/) ablegen und im Katalog `pdf`, `original` und `mb` analog zu den Ausgaben von 2025 ergänzen. Das gilt auch für die Ausgabe 2026.
+5. Linkvorschauen und Größenangaben wie unten beschrieben neu erzeugen.
+
+### Ausgaben ausblenden
+
+In `katalog.js` bei der betreffenden Ausgabe `"hidden": true` setzen. Das blendet sie aus Übersicht, Jahrgangsfilter, Zähler und „Weiterlesen“ aus. Mit `false` oder ohne das Feld erscheint sie wieder. Beide Werte sind boolesch und stehen ohne Anführungszeichen. Nach der Veröffentlichung die Übersicht online neu öffnen.
+
+Im öffentlichen Repository bleiben die Dateien über Direktlinks und QR-Codes erreichbar. Gespeicherte Kopien bleiben verfügbar. Unveröffentlichte oder vertrauliche Entwürfe außerhalb des öffentlichen Repositorys aufbewahren.
+
+### Tägliches Titelbild
+
+In [`titelbilder/modus.txt`](titelbilder/modus.txt) gilt die erste gültige Einstellung. Kommentare beginnen mit `#`. Der Wechsel erfolgt um Mitternacht nach Ortszeit.
+
+| Einstellung | Anzeige |
+| --- | --- |
+| `cover` | Cover sichtbarer Hefte |
+| `fotos` | Eigene Fotos |
+| `beides` | Tageweiser Wechsel zwischen Heftcovern und Fotos. Dies ist die Standardeinstellung. |
+
+Öffentliche JPG- oder JPEG-Fotos direkt in [`titelbilder/`](titelbilder/) ablegen, möglichst im Querformat. Unterordner sowie Dateinamen mit führendem Punkt oder Unterstrich werden nicht berücksichtigt. Ein einzelnes Foto erscheint an jedem Fototag. Ohne Fotos erscheinen Heftcover. Die Änderung betrifft das Titelbild der Übersicht.
+
+GitHub Pages erzeugt `titelbilder/liste.json` bei der Veröffentlichung mit Jekyll. Auf einem Server ohne Jekyll die veröffentlichte Datei übernehmen und bei Änderungen als JSON-Array der Dateinamen aktualisieren.
+
+## Hosting und Joomla
+
+Die Web-App besteht aus statischen Dateien. Für den laufenden Betrieb genügen ein HTTPS-Webserver und die fertigen Projektdateien.
+
+1. Das Repository über **Code → Download ZIP** herunterladen oder mit Git klonen.
 
    ```sh
    git clone --depth 1 https://github.com/bothomire/DUC-Clubzeitung.git
    ```
 
-2. Den Inhalt des Projektordners auf den Webserver in das Verzeichnis `/clubzeitung/` kopieren. Dazu gehören `index.html`, `katalog.js`, `leser.js`, `links.js`, `stil.css`, `logo.png`, `see.jpg`, `lesesee.jpg` und die vollständigen Ordner `hefte/` und `pdf/`. Den versteckten Ordner `.git` nicht hochladen. Es werden weder Datenbank noch Build-Schritt benötigt.
-3. Für die endgültige Vereinsfassung in `index.html` den Absatz mit der Klasse `vorschau` und den Titelzusatz „Vorschau · “ entfernen. Falls Suchmaschinen das Archiv aufnehmen sollen, auch die Zeile mit `name="robots"` entfernen.
-4. Die Seite direkt unter `/clubzeitung/index.html` testen. In Joomla einen Menülink dorthin setzen oder im HTML-Modus eines Beitrags einbetten.
+2. Die Web-Dateien aus dem Projektstamm sowie die Ordner `hefte/`, `pdf/`, `s/` und `titelbilder/` mit unveränderten relativen Pfaden in das Zielverzeichnis kopieren, beispielsweise `/clubzeitung/`. `android/` gehört dazu, wenn APK-Download und Updates über diese Adresse angeboten werden. `.git/` bleibt lokal.
+3. Für die endgültige Vereinsfassung in `index.html` den Absatz der Klasse `vorschau` und den Titelzusatz „Vorschau · “ entfernen. Falls Suchmaschinen das Archiv aufnehmen sollen, auch den Meta-Tag mit `name="robots"` prüfen.
+4. Die Seite direkt unter `/clubzeitung/index.html` öffnen und Lesen, PDF-Download und Offline-Speicherung prüfen. In Joomla einen Menülink setzen oder die Seite im HTML-Modus eines Beitrags einbetten.
 
 ```html
-<iframe src="/clubzeitung/index.html" title="DUC Goch – Clubzeitungen"
-  width="100%" height="820" style="border:0;height:85vh;min-height:480px"
-  loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+<iframe
+  src="/clubzeitung/index.html"
+  title="DUC Goch – Clubzeitungen"
+  width="100%"
+  height="820"
+  style="border: 0; height: 85vh; min-height: 480px"
+  loading="lazy"
+  allow="fullscreen"
+  allowfullscreen>
+</iframe>
 <p><a href="/clubzeitung/index.html" target="_blank" rel="noopener">Archiv separat öffnen</a></p>
 ```
 
-Wenn der Editor das iframe entfernt, kann der direkte Link verwendet werden. Bei einem anderen Verzeichnis beide Pfade anpassen. Für den laufenden Betrieb ist keine Verbindung zu GitHub nötig. Die Leseposition bleibt lokal im jeweiligen Browser, sofern dieser die Speicherung erlaubt.
+Falls Joomla den iframe entfernt, den direkten Link verwenden. Bei einem anderen Zielverzeichnis beide Pfade anpassen.
 
-## Weitere Ausgaben
+### Linkvorschauen und Web-App aktualisieren
 
-In `katalog.js` einen Eintrag mit Kennung und Seitenzahl ergänzen, etwa `{"id":"2027-1","pages":32}`. Die neueste Ausgabe steht zuerst. Im zugehörigen Ordner `hefte/2027-1/` liegen `cover.jpg`, die Seiten `1.jpg` bis `32.jpg` und unter `mini/` gleichnamige Vorschaubilder. Keine führenden Nullen verwenden. Jede Heftseite einzeln im Hochformat ablegen.
+Nach Änderungen an Katalog oder Heftseiten [`build_previews.py`](build_previews.py) mit Python 3 und FFmpeg aus dem Projektordner ausführen.
 
-Die Rechte an den Heften, Fotos und Vereinszeichen verbleiben bei den jeweiligen Rechteinhabern.
+```sh
+python build_previews.py https://bothomire.github.io/DUC-Clubzeitung/
+```
 
-## Leseansicht
+Das Skript erzeugt die Linkvorschauen in `s/`, die Größenangaben in `sizes.js` und das kleine App-Symbol. Beim Domainwechsel die neue öffentliche Basisadresse verwenden, da die Linkvorschauen absolute Bildadressen enthalten. Der Leser unterstützt weiterhin die älteren QR-Links.
 
-Das Zahnrad bietet Blättereffekte, Ton, Vorladen und die Hervorhebung von Links. Der Browser merkt sich diese Einstellungen und die Sortierung lokal. Mit dem Mausrad blättern, im Zoom scrollen oder mit Umschalt + Mausrad blättern.
+Bei neuen Web-App-Versionen die Cache-Version in [`sw.js`](sw.js) erhöhen und die Dateiliste samt Versionsparametern mit [`index.html`](index.html) abgleichen. Bereits offline gespeicherte Ausgaben bleiben bei App-Updates erhalten.
 
-Die Datei `links.js` enthält für jede Ausgabe die Inhaltsseite (`toc`) und klickbare Flächen (`areas`). Pro Seite ist jede Fläche als [Ziel, links, oben, Breite, Höhe] in Prozent der JPG-Seite erfasst. Eine Zahl als Ziel öffnet eine Heftseite, eine HTTPS- oder mailto-Adresse einen externen Link. Bei Layoutänderungen die Flächen mitprüfen. Die JPGs selbst enthalten keine Hyperlinks.
+### Android-APK aktualisieren
 
-## Android und Teilen
+Ab Version 1.2 prüft die APK beim Start [`android/latest.properties`](android/latest.properties). Neue APKs mit derselben Paket-ID und demselben Schlüssel signieren und den `versionCode` bei jeder Veröffentlichung erhöhen.
 
-Die Website über HTTPS bereitstellen. In Chrome „App installieren“ oder das Browsermenü nutzen. Offline speichern lädt das ausgewählte Heft samt Seitenübersicht in den Browserspeicher. Beim ersten Start ist eine Verbindung erforderlich. Die App während des Downloads geöffnet lassen. Browser können bei Platzmangel gespeicherte Daten entfernen. Zum Aktualisieren eines lokal gespeicherten Hefts dieses entfernen und erneut speichern.
+| Feld | Inhalt |
+| --- | --- |
+| `code` | `versionCode` der APK |
+| `name` | `versionName` der APK |
+| `file` | Dateiname der APK in `android/` |
+| `sha256` | SHA-256-Prüfsumme der APK in Kleinbuchstaben |
+| `notes` | Einzeiliger Hinweis zur Version |
 
-Nach Änderungen am Katalog oder an Seiten mit Python 3 und ffmpeg im Projektordner `python build_previews.py https://bothomire.github.io/DUC-Clubzeitung/` ausführen. Beim Umzug die öffentliche Basisadresse anpassen. Das erzeugt die statischen Linkvorschauen in s/, Größen in sizes.js und das kleine App-Symbol. Die HTML-Dateien benötigen für die Vorschau absolute Bildadressen. Der Leser unterstützt weiterhin die alten QR-Links.
+APK und Versionsdatei gemeinsam veröffentlichen und den APK-Link in `index.html` aktualisieren. Version 1.2 benötigt die direkte GitHub-Pages-Adresse ohne Weiterleitung. Vor einem Domainwechsel zuerst Version 1.3 bereitstellen. Ab 1.3 prüft die App zuerst die [GitHub-Pages-Adresse](https://bothomire.github.io/DUC-Clubzeitung/android/) und weicht bei einer Weiterleitung oder einem Ausfall auf die [Vereinsdomain](https://clubzeitung.duc-goch.de/android/) aus.
 
-Bei neuen Versionen die Cache-Version in sw.js hochzählen und die Liste der Dateien einschließlich Versionsparametern mit index.html abgleichen. Bereits gespeicherte Ausgaben bleiben bei App-Updates erhalten.
+## Rechte
 
-## Sichtbarkeit selbst verwalten
-
-In [katalog.js](katalog.js) die Ausgabe anhand ihrer id suchen und beim Eintrag "hidden" den Wert ändern. Mit `true` verschwindet sie aus Übersicht, Jahrgangsfilter, Zähler und Weiterlesen. Mit `false` erscheint sie wieder. Ohne Eintrag ist ein Heft sichtbar. Den Wert ohne Anführungszeichen schreiben und das Komma stehen lassen. Nach dem Speichern auf GitHub die Veröffentlichung abwarten und die Übersicht online neu öffnen.
-
-Dies ist keine Zugriffssperre. Direktlinks, QR-Codes, gespeicherte Kopien, PDFs und Bilder bleiben verfügbar. Unveröffentlichte oder vertrauliche Entwürfe außerhalb des öffentlichen Repositorys aufbewahren.
-
-## Android-Updates ab Version 1.2
-
-Beim App-Start liest die APK android/latest.properties. Neue APKs mit identischer Paket-ID und demselben Schlüssel signieren. Die interne Versionsnummer bei jeder Veröffentlichung erhöhen. APK und Versionsdatei gemeinsam veröffentlichen. code und name entsprechen versionCode und versionName der APK, file ist der Dateiname im Ordner android, sha256 die SHA-256-Prüfsumme in Kleinbuchstaben und notes ein kurzer einzeiliger Hinweis. Auch den Download in index.html aktualisieren. Version 1.2 braucht den direkten GitHub-Download ohne Weiterleitung. Vor dem Domainwechsel auf 1.3 aktualisieren. Ab 1.3 prüft die App zuerst https://bothomire.github.io/DUC-Clubzeitung/android/ und bei Weiterleitung oder Ausfall https://clubzeitung.duc-goch.de/android/.
-
-## Tägliches Titelbild
-
-In [titelbilder/modus.txt](titelbilder/modus.txt) gilt die erste gültige Einstellung für alle Geräte. Alles ab # bis zum Zeilenende wird ignoriert. Ohne gültige Einstellung gilt `beides`. `cover` zeigt sichtbare Hefte, `fotos` die eigenen Fotos und `beides` wechselt tageweise zwischen beiden Gruppen. Ein einziges Foto wiederholt sich an jedem Fototag. Ohne Fotos erscheinen Heftcover. Der Wechsel erfolgt um Mitternacht nach Ortszeit.
-
-Öffentliche JPG- oder JPEG-Dateien direkt in [titelbilder](titelbilder/) hochladen. Für Fotos eignen sich Querformate. Keine Unterordner oder Namen mit führendem Punkt oder Unterstrich verwenden. GitHub Pages erzeugt liste.json bei der Veröffentlichung automatisch mit Jekyll. Bei einem Umzug ohne Jekyll die veröffentlichte liste.json als JSON-Array der Dateinamen mitnehmen und bei Änderungen erneuern. Die Heftübersicht zum Aktualisieren online neu öffnen. Das Lesebild bleibt unverändert.
+Die Rechte an den Heften, Fotos und Vereinszeichen liegen bei den jeweiligen Rechteinhabern.
