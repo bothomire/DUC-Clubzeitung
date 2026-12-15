@@ -4,4 +4,4 @@
 # beides = täglich abwechselnd Titelblatt und Foto
 #
 # Die erste gültige Einstellung ohne # zählt.
-fotos
+beides
