@@ -1,7 +1,7 @@
 window.hefte = [
   {
     "id": "2026",
-    "hidden": true,
+    "hidden": false,
     "pages": 84
   },
   {
