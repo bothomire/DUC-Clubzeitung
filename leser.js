@@ -120,7 +120,8 @@ $('plus').onclick=()=>scale(zoom*1.25);$('minus').onclick=()=>scale(zoom/1.25);
 $('reset').onclick=()=>scale(1);
 $('fit').onclick=()=>{wide=!wide;zoom=1;layout();field.scrollTo(0,0)};
 $('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('reader').requestFullscreen()}catch{window.open('./index.html#'+book.id+'/'+selected,'_blank','noopener')}};
-if(!document.fullscreenEnabled){$('fs').title='In neuem Tab öffnen';$('fs').textContent='↗';$('fs').onclick=()=>window.open('./index.html#'+book.id+'/'+selected,'_blank','noopener')}
+if(!document.fullscreenEnabled&&androidView)$('fs').hidden=true;
+else if(!document.fullscreenEnabled){$('fs').title='In neuem Tab öffnen';$('fs').textContent='↗';$('fs').onclick=()=>window.open('./index.html#'+book.id+'/'+selected,'_blank','noopener')}
 $('index').onclick=()=>{
  $('thumbs').replaceChildren();dialog.showModal();
  for(let i=1;i<=book.pages;i++){
