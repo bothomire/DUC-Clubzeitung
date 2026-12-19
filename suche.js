@@ -2,6 +2,27 @@
  const q=$('suche'),issue=$('heftwahl'),hits=$('treffer'),status=$('fundzahl'),year=$('jahr'),sort=$('sort');
  const fold=s=>s.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  let index,loading,rows=[],shown=0,serial=0;
+ const positions=new Map();
+ window.markHits=async(leaf,id,n,terms)=>{
+  if(!positions.has(id))positions.set(id,fetch('positionen/'+id+'.json').then(r=>{
+   if(!r.ok)throw Error();
+   return r.json();
+  }));
+  let pages;
+  try{pages=await positions.get(id)}catch{positions.delete(id);return}
+  if(!leaf.isConnected)return;
+  for(const [word,...coords] of pages[n-1]||[]){
+   if(!terms.some(t=>word.includes(t)))continue;
+   for(let i=0;i<coords.length;i+=4){
+    const mark=document.createElement('span');
+    mark.className='suchmarke';
+    mark.setAttribute('aria-hidden','true');
+    Object.assign(mark.style,{left:coords[i]/100+'%',top:coords[i+1]/100+'%',
+     width:coords[i+2]/100+'%',height:coords[i+3]/100+'%'});
+    leaf.append(mark);
+   }
+  }
+ };
  function choices(){
   const old=issue.value;
   issue.replaceChildren(new Option('Alle Ausgaben',''));
@@ -47,7 +68,7 @@
    small.textContent=title(row.b)+' · Seite '+row.n+(row.kind?' · '+row.kind:'');
    snippet(text,row,terms);
    btn.append(small,text);
-   btn.onclick=()=>{btn.focus({preventScroll:true});openBook(row.b,row.n,true)};
+   btn.onclick=()=>{btn.focus({preventScroll:true});openBook(row.b,row.n,true,terms)};
    hits.append(btn);
   }
   shown+=batch.length;$('mehr').hidden=shown>=rows.length;

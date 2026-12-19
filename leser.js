@@ -46,7 +46,9 @@ function list(){
 }
 $('jahr').onchange=list;
 let returnY=0,opener;
-function openBook(b,at,single=false){
+let searchTerms=[];
+function openBook(b,at,single=false,terms=[]){
+ searchTerms=terms;
  opener=document.activeElement;returnY=scrollY;book=b;
  $('archiv').hidden=true;$('reader').hidden=false;
  $('titel').textContent=title(b);$('seite').max=b.pages;
@@ -76,6 +78,7 @@ function go(i){
   if(!img.src)img.src=path(book,j);
   const leaf=document.createElement('div');leaf.className='leaf';leaf.dataset.book=book.id;
   leaf.append(img);paper.append(leaf);linkPage(leaf,j);
+  if(searchTerms.length)window.markHits(leaf,book.id,j,searchTerms);
   if(img.complete&&!img.naturalWidth)$('fehler').hidden=false;
  }
  layout();field.scrollTo(0,0);save('last',book.id);save(book.id,selected);
@@ -167,15 +170,17 @@ effect.onchange=()=>{
  if(effect.value==='one'){manual=true;dual=false;go(selected)}else if(read('wasSingle')==='1'){manual=false;dual=field.clientWidth>field.clientHeight*1.1;go(selected)}
  save('wasSingle',effect.value==='one'?'1':'0')
 };
-for(const [id,defaultOn] of [['sound',true],['preload',!navigator.connection?.saveData],['showlinks',false]]){
+for(const [id,defaultOn] of [['sound',true],['preload',!navigator.connection?.saveData],['showhits',true],['showlinks',false]]){
  const el=$(id);el.checked=read(id)===undefined?defaultOn:read(id)==='1';
  el.onchange=()=>{
   save(id,el.checked?'1':'0');
+  if(id==='showhits')paper.classList.toggle('nohits',!el.checked);
   if(id==='showlinks')paper.classList.toggle('highlight',el.checked);
   if(id==='sound'&&el.checked)rustle();
   if(id==='preload')schedule();
  };
 }
+paper.classList.toggle('nohits',!$('showhits').checked);
 paper.classList.toggle('highlight',$('showlinks').checked);
 function toc(){return window.ziele?.[book.id]?.toc||2}
 $('inhalt').onclick=()=>go(toc());
@@ -398,7 +403,8 @@ async function dailyImage(){
  }
  const {photo,issue}=dailyChoice(day,mode,photos,books);
  if(!photo){showCover(issue);return}
- const src='titelbilder/'+encodeURIComponent(photo);
+ const alternatives=photos.filter(n=>n!==photo);
+ let src='titelbilder/'+encodeURIComponent(photo);
  const background=new Image();
  background.onload=()=>{
   if(request!==dayRequest)return;
@@ -406,7 +412,12 @@ async function dailyImage(){
   header.style.setProperty('--titelbild','url("'+src+'")');
   header.classList.add('mitFoto');
  };
- background.onerror=()=>{if(request===dayRequest)showCover(books[day%books.length])};
+ background.onerror=()=>{
+  if(request!==dayRequest)return;
+  if(!alternatives.length)return showCover(books[day%books.length]);
+  src='titelbilder/'+encodeURIComponent(alternatives.shift());
+  background.src=src;
+ };
  background.src=src;
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)dailyImage()});
