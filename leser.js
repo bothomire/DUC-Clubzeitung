@@ -347,7 +347,13 @@ window.addEventListener('hashchange',openLink);
 openLink();
 
 
-// Local calendar days keep the rotation stable across time changes.
+function titleInterval(text){
+ for(const line of text.split(/\r?\n/)){
+  const match=line.split('#')[0].trim().match(/^intervall\s*=\s*(\d+)$/i);
+  if(match&&+match[1]>=1&&+match[1]<=1440)return +match[1];
+ }
+ return 10;
+}
 function parseTitleMode(text){
  for(const line of text.split(/\r?\n/)){
   const value=line.split('#',1)[0].trim().toLowerCase();
@@ -366,52 +372,63 @@ let dayTimer,dayRequest=0;
 async function dailyImage(){
  clearTimeout(dayTimer);
  const request=++dayRequest;
- const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
- const day=Date.UTC(y,m,d)/86400000;
- dayTimer=setTimeout(dailyImage,Math.max(1000,new Date(y,m,d+1)-now+100));
+ if(document.hidden)return;
+ dayTimer=setTimeout(dailyImage,600000);
  const config=async(name)=>{
   const response=await fetch('titelbilder/'+name,{cache:'no-cache'});
   if(!response.ok)throw Error();
   return response.text();
  };
- const [mode,photos]=await Promise.all([
-  config('modus.txt').then(parseTitleMode).catch(()=>read('titleMode')||'beides'),
+ const [settings,photos]=await Promise.all([
+  config('modus.txt').catch(()=>read('titleSettings')||'beides'),
   config('liste.json').then(JSON.parse).then(list=>list.filter(n=>typeof n==='string'&&/^[^/\\]+\.jpe?g$/i.test(n)).sort()).catch(()=>['see.jpg'])
  ]);
  if(request!==dayRequest)return;
- save('titleMode',mode);
+ save('titleSettings',settings);
+ const mode=parseTitleMode(settings),interval=titleInterval(settings)*60000;
+ const now=new Date(),local=now.getTime()-now.getTimezoneOffset()*60000;
+ const day=Math.floor(local/interval);
+ clearTimeout(dayTimer);
+ dayTimer=setTimeout(dailyImage,interval-local%interval+50);
  const btn=$('tagesheft'),img=btn.querySelector('img'),header=btn.closest('header');
- function clear(){
-  btn.hidden=true;
-  header.classList.remove('mitHeft','mitFoto');
-  header.style.removeProperty('--titelbild');
+ function display(src,b){
+  if(request!==dayRequest||header.dataset.src===src)return;
+  const old=header.querySelector('.titelmotiv');
+  const layer=document.createElement('div');
+  layer.className='titelmotiv '+(b?'covergrund':'fotogrund');
+  layer.style.setProperty('--titelbild','url("'+src+'")');
+  header.prepend(layer);
+  header.dataset.src=src;
+  header.classList.toggle('mitFoto',!b);
+  header.classList.toggle('mitHeft',!!b);
+  if(b){
+   img.src=src;
+   btn.onclick=()=>openBook(b,1);
+   btn.querySelector('span').textContent=b.id.replace('-',' / ')+'  ↗';
+   btn.setAttribute('aria-label',title(b)+' öffnen');
+  }
+  btn.hidden=false;
+  btn.inert=!b;
+  btn.disabled=!b;
+  if(old){
+   if(old.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const fade=old.animate([{opacity:1},{opacity:0}],{duration:950,easing:'ease-in-out',fill:'forwards'});
+    fade.onfinish=()=>old.remove();
+   }else old.remove();
+  }
  }
  function showCover(b){
-  clear();
   if(!b)return;
-  const src=path(b,'cover');
-  img.onload=()=>{
-   if(request!==dayRequest)return;
-   btn.hidden=false;
-   header.style.setProperty('--titelbild','url("'+src+'")');
-   header.classList.add('mitHeft');
-  };
-  btn.onclick=()=>openBook(b,1);
-  btn.querySelector('span').textContent=b.id.replace('-',' / ')+'  ↗';
-  btn.setAttribute('aria-label','Titelbild des Tages · '+title(b)+' öffnen');
-  img.src=src;
+  const cover=new Image();
+  cover.onload=()=>display(cover.src,b);
+  cover.src=path(b,'cover');
  }
  const {photo,issue}=dailyChoice(day,mode,photos,books);
  if(!photo){showCover(issue);return}
  const alternatives=photos.filter(n=>n!==photo);
  let src='titelbilder/'+encodeURIComponent(photo);
  const background=new Image();
- background.onload=()=>{
-  if(request!==dayRequest)return;
-  clear();
-  header.style.setProperty('--titelbild','url("'+src+'")');
-  header.classList.add('mitFoto');
- };
+ background.onload=()=>display(src,null);
  background.onerror=()=>{
   if(request!==dayRequest)return;
   if(!alternatives.length)return showCover(books[day%books.length]);

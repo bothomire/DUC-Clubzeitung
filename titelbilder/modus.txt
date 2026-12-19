@@ -1,7 +1,10 @@
 # Titelbild der clubzeitung
 # cover  = nur Titelblätter sichtbarer Ausgaben
 # fotos  = nur eigene Fotos aus dem Ordner titelbilder
-# beides = täglich abwechselnd Titelblatt und Foto
+# beides = abwechselnd Titelblatt und Foto
 #
-# Die erste gültige Einstellung ohne # zählt.
+# Der erste gültige Modus ohne # zählt.
 beides
+
+# Wechsel in Minuten (10 = alle zehn Minuten, 60 = stündlich, 1440 = täglich)
+intervall=10
