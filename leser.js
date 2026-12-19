@@ -391,7 +391,20 @@ async function dailyImage(){
  clearTimeout(dayTimer);
  dayTimer=setTimeout(dailyImage,interval-local%interval+50);
  const btn=$('tagesheft'),img=btn.querySelector('img'),header=btn.closest('header');
- function display(src,b){
+ function photoLink(file){
+  $('fotoziel')?.remove();
+  const match=file?.match(/_(\d{4}(?:-\d+)?)_s(\d+)\.jpe?g$/i);
+  if(!match)return;
+  const num=+match[2];
+  const target=books.find(item=>item.id===match[1]&&num>0&&num<=item.pages);
+  if(!target)return;
+  const link=document.createElement('button');
+  link.id='fotoziel';
+  link.setAttribute('aria-label',title(target)+' · Seite '+num+' öffnen');
+  link.onclick=()=>openBook(target,num,true);
+  header.append(link);
+ }
+ function display(src,b,file){
   if(request!==dayRequest||header.dataset.src===src)return;
   const old=header.querySelector('.titelmotiv');
   const layer=document.createElement('div');
@@ -399,6 +412,7 @@ async function dailyImage(){
   layer.style.setProperty('--titelbild','url("'+src+'")');
   header.prepend(layer);
   header.dataset.src=src;
+  photoLink(file);
   header.classList.toggle('mitFoto',!b);
   header.classList.toggle('mitHeft',!!b);
   if(b){
@@ -426,13 +440,14 @@ async function dailyImage(){
  const {photo,issue}=dailyChoice(day,mode,photos,books);
  if(!photo){showCover(issue);return}
  const alternatives=photos.filter(n=>n!==photo);
- let src='titelbilder/'+encodeURIComponent(photo);
+ let file=photo,src='titelbilder/'+encodeURIComponent(file);
  const background=new Image();
- background.onload=()=>display(src,null);
+ background.onload=()=>display(src,null,file);
  background.onerror=()=>{
   if(request!==dayRequest)return;
   if(!alternatives.length)return showCover(books[day%books.length]);
-  src='titelbilder/'+encodeURIComponent(alternatives.shift());
+  file=alternatives.shift();
+  src='titelbilder/'+encodeURIComponent(file);
   background.src=src;
  };
  background.src=src;
