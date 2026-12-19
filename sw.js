@@ -1,4 +1,4 @@
-const shell='duc-goch-reader-v16';
+const shell='duc-goch-reader-v17';
 const root=self.registration.scope;
 const absolute=p=>new URL(p,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -7,7 +7,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(shell);
  await cache.add(new Request(root,{cache:'reload'}));
  await cache.addAll(['app.webmanifest','logo.png','club-192.png','club-512.png','see.jpg','lesesee.jpg',
- 'stil.css?v=app14','katalog.js?v=app3','links.js?v=teilen1','sizes.js','offline.js?v=app1','leser.js?v=app12','suche.js?v=3','suchindex.json?v=2',
+ 'stil.css?v=app14','katalog.js?v=app3','links.js?v=teilen1','sizes.js','offline.js?v=app1','leser.js?v=app13','suche.js?v=4','suchindex.json?v=2',
  ...books.map(b=>'hefte/'+b.id+'/cover.jpg')].map(absolute));
  await Promise.allSettled(['modus.txt','liste.json'].map(name=>cache.add(absolute('titelbilder/'+name))));
  await Promise.allSettled(books.filter(b=>!b.hidden).map(b=>cache.add(absolute('positionen/'+b.id+'.json'))));

@@ -68,7 +68,7 @@
    small.textContent=title(row.b)+' · Seite '+row.n+(row.kind?' · '+row.kind:'');
    snippet(text,row,terms);
    btn.append(small,text);
-   btn.onclick=()=>{btn.focus({preventScroll:true});openBook(row.b,row.n,true,terms)};
+   btn.onclick=()=>{btn.focus({preventScroll:true});openBook(row.b,row.n,false,terms)};
    hits.append(btn);
   }
   shown+=batch.length;$('mehr').hidden=shown>=rows.length;

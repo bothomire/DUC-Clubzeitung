@@ -52,7 +52,10 @@ function openBook(b,at,single=false,terms=[]){
  opener=document.activeElement;returnY=scrollY;book=b;
  $('archiv').hidden=true;$('reader').hidden=false;
  $('titel').textContent=title(b);$('seite').max=b.pages;
- manual=single||effect.value==="one";dual=!manual&&field.clientWidth>field.clientHeight*1.1;
+ const preference=terms.length?read('pageView'):null;
+ const forceSingle=single||effect.value==='one';
+ manual=forceSingle||preference==='single'||preference==='double';
+ dual=!forceSingle&&(manual?preference==='double':field.clientWidth>field.clientHeight*1.1);
  wide=false;zoom=1;go(at||+read(b.id)||1);$('back').focus({preventScroll:true});
 }
 function back(){
@@ -108,7 +111,7 @@ function scale(v,cx,cy){
  field.scrollBy(next.left+rx*next.width-cx,next.top+ry*next.height-cy);
 }
 $('back').onclick=back;$('prev').onclick=()=>flip(-1);$('next').onclick=()=>flip(1);
-$('mode').onclick=()=>{manual=true;dual=!dual;if(dual&&effect.value==='one'){effect.value='magazine';save('effect',effect.value);save('wasSingle','0')}go(selected)};
+$('mode').onclick=()=>{manual=true;dual=!dual;save('pageView',dual?'double':'single');if(dual&&effect.value==='one'){effect.value='magazine';save('effect',effect.value);save('wasSingle','0')}go(selected)};
 $('sprung').onsubmit=e=>{e.preventDefault();go(+$('seite').value);$('seite').blur()};
 $('retry').onclick=()=>go(selected);
 $('plus').onclick=()=>scale(zoom*1.25);$('minus').onclick=()=>scale(zoom/1.25);
@@ -167,7 +170,7 @@ $('prefs').onclick=()=>prefs.showModal();
 $('done').onclick=()=>prefs.close();
 effect.onchange=()=>{
  save('effect',effect.value);
- if(effect.value==='one'){manual=true;dual=false;go(selected)}else if(read('wasSingle')==='1'){manual=false;dual=field.clientWidth>field.clientHeight*1.1;go(selected)}
+ if(effect.value==='one'){save('pageView','single');manual=true;dual=false;go(selected)}else if(read('wasSingle')==='1'){save('pageView','auto');manual=false;dual=field.clientWidth>field.clientHeight*1.1;go(selected)}
  save('wasSingle',effect.value==='one'?'1':'0')
 };
 for(const [id,defaultOn] of [['sound',true],['preload',!navigator.connection?.saveData],['showhits',true],['showlinks',false]]){
