@@ -11,6 +11,20 @@ Das digitale Clubzeitungsarchiv des DUC Goch 1974 e. V. umfasst 22 Ausgaben aus 
 - Die Website über HTTPS öffnen und im Browsermenü die Installation als Web-App auswählen, sofern der Browser sie anbietet. Für Android gibt es außerdem eine [separate APK im Repository](android/).
 - Für die Offline-Lektüre das gewünschte Heft öffnen und **Offline speichern** wählen. Beim ersten Start ist eine Internetverbindung erforderlich. Die App während des Downloads geöffnet lassen. Browser können gespeicherte Daten bei Platzmangel löschen. Um eine lokal gespeicherte Ausgabe zu aktualisieren, diese entfernen und erneut speichern.
 
+## Volltextsuche
+
+Begriffe werden auf derselben Seite kombiniert. Der Jahrgang grenzt die Suche ein, die Auswahlliste daneben erlaubt eine einzelne Ausgabe. „Foto“ kennzeichnet beschriebene Bildseiten, „Bildtext“ ergänzte Texte oder Stichwörter aus Grafiken. Suchauszüge sind keine verbindlichen Abschriften. Maßgeblich ist die Heftseite. Suchanfragen bleiben auf dem Gerät. Offline können nach dem ersten vollständigen Laden auch Treffer zu nicht gespeicherten Heften erscheinen. Zum Öffnen braucht man dann eine Verbindung.
+
+Der öffentliche Index `suchindex.json` enthält pro Heft ein Array in Seitenreihenfolge. Jeder Eintrag enthält Text und Kennzeichnung. Die Suche berücksichtigt nur sichtbare Hefte. Ausblenden entfernt keine veröffentlichten Texte aus dem Index.
+
+Für neue Ausgaben nach dem Katalogeintrag mit Python und PyMuPDF im Projektordner beispielsweise `python index_heft.py 2027-1 meinheft.pdf` ausführen. PDF-Querformat wird als Doppelseite behandelt. Bildseiten prüfen und fehlenden Text oder Stichwörter mit `--extras zusatz.json` ergänzen. Beispiel für die Zusatzdatei mit vollständigen Ersatztexten auf zwei Seiten
+
+```json
+{"5":["Fotoseite · See Taucher Schilf","Foto"],"8":["Einladung zum Sommerfest am See","Bildtext"]}
+```
+
+Bei bestehender Ausgabe ersetzt `--replace` deren komplette Texte. Nach Indexänderungen die Versionsnummer in `suchindex.json?v=1` in suche.js sowie sw.js und die Versionsnummern von suche.js in index.html und sw.js sowie die Cache-Version in sw.js erhöhen.
+
 ## Ausgaben pflegen
 
 1. In [`katalog.js`](katalog.js) die Ausgabe mit Kennung und Seitenzahl eintragen, etwa `{"id":"2027-1","pages":32}`. Die neueste Ausgabe steht zuerst.

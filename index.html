@@ -7,7 +7,7 @@
 <link rel="manifest" href="app.webmanifest">
 <meta name="theme-color" content="#062532">
 <link rel="icon" href="club-192.png">
-<link rel="stylesheet" href="stil.css?v=app7">
+<link rel="stylesheet" href="stil.css?v=app10">
 <body>
 <main id="archiv">
 <header>
@@ -34,6 +34,13 @@
 <section class="innen">
 <div class="filter"><h2>Alle Ausgaben</h2><div class="filterwahl"><label>Jahrgang <select id="jahr"><option value="">Alle Jahre</option></select></label>
 <label>Sortierung <select id="sort"><option value="desc">Neueste zuerst</option><option value="asc">Älteste zuerst</option></select></label></div></div>
+<div class="suchleiste" role="search">
+<div class="suchfeld"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+<input type="search" id="suche" maxlength="120" placeholder="Artikel und Fotos suchen …" aria-label="Artikel und Fotos durchsuchen" enterkeyhint="search">
+<button id="leeren" hidden aria-label="Suche löschen">×</button></div>
+<select id="heftwahl" aria-label="Suche auf eine Ausgabe beschränken"></select></div>
+<div id="ergebnisse" hidden><p id="fundzahl" role="status"></p><button id="erneut" hidden>Erneut versuchen</button>
+<div id="treffer"></div><button hidden id="mehr">Weitere Treffer anzeigen</button></div>
 <div id="liste"></div>
 </section>
 </main>
@@ -67,4 +74,5 @@
 <dialog id="uebersicht"><nav><strong>Seitenübersicht</strong><button id="close" aria-label="Schließen">×</button></nav><div id="jumps"><button data-j="cover">Titelseite</button><button data-j="first">Erste Innenseite</button><button data-j="toc">Inhalt</button><button data-j="last">Letzte Seite</button></div><div id="thumbs"></div></dialog>
 </main>
 <script src="katalog.js?v=app3"></script><script src="links.js?v=teilen1"></script><script src="sizes.js"></script><script src="offline.js?v=app1"></script><script src="leser.js?v=app8"></script>
+<script src="suche.js?v=1"></script>
 </body></html>

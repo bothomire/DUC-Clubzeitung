@@ -147,3 +147,22 @@ header.mitHeft::before{content:'';position:absolute;inset:-18px;z-index:-1;backg
 
 header.mitFoto{background-image:linear-gradient(90deg,#021f30ed,#021f3070 65%,#021f3020),var(--titelbild)}
 @media(max-width:680px){header.mitFoto{background-image:linear-gradient(90deg,#021f30db,#021f3055),var(--titelbild)}}
+
+.suchleiste,.suchfeld{display:flex;align-items:center;gap:12px}
+.suchleiste{margin:0 0 24px}
+.suchfeld,#heftwahl{background:white;border:1px solid #aec5c9;border-radius:12px;height:50px;padding:0 14px;color:#103749}
+.suchfeld{min-width:0;flex:1}
+.suchfeld:focus-within{box-shadow:0 0 0 2px #188474}
+#suche{border:none;outline:none;cursor:text;flex:1;min-width:0;background:white;color:#103749;font-size:16px;padding:0}
+#suche::-webkit-search-cancel-button{display:none}
+#leeren{font-size:26px;width:32px}
+#heftwahl{margin:0}
+#fundzahl{margin-bottom:14px;color:#315b67}
+#ergebnisse{padding-bottom:50px}
+#treffer{display:grid;gap:10px}
+.fund{width:100%;text-align:left;background:white;border:1px solid #d5e3e3;border-radius:12px;padding:16px 20px;line-height:1.55;overflow-wrap:anywhere}
+.fund:hover{border-color:#168e82}
+.fund strong{display:block;color:#07695e;margin-bottom:5px;font-size:14px}
+.fund mark{background:#ffdf88;color:#072739;border-radius:2px}
+#mehr,#erneut{margin-top:16px;background:#075362;color:white;border-radius:24px;padding:12px 20px}
+@media(max-width:620px){.suchleiste{align-items:stretch;flex-direction:column;gap:8px}.suchfeld{flex:auto;gap:6px;padding:0 10px}#heftwahl{height:42px}.fund{padding:12px 14px}}
