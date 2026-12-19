@@ -9,7 +9,7 @@
   if([...issue.options].some(o=>o.value===old))issue.value=old;
  }
  function load(){
-  if(!loading)loading=fetch('suchindex.json?v=1').then(r=>{
+  if(!loading)loading=fetch('suchindex.json?v=2').then(r=>{
    if(!r.ok)throw Error();return r.json();
   }).then(data=>{
    index=books.flatMap(b=>(data[b.id]||[]).slice(0,b.pages).map(([text,kind],i)=>({b,n:i+1,text,kind,key:fold(text)})));

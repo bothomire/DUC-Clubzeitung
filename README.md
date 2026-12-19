@@ -23,7 +23,7 @@ Für neue Ausgaben nach dem Katalogeintrag mit Python und PyMuPDF im Projektordn
 {"5":["Fotoseite · See Taucher Schilf","Foto"],"8":["Einladung zum Sommerfest am See","Bildtext"]}
 ```
 
-Bei bestehender Ausgabe ersetzt `--replace` deren komplette Texte. Nach Indexänderungen die Versionsnummer in `suchindex.json?v=1` in suche.js sowie sw.js und die Versionsnummern von suche.js in index.html und sw.js sowie die Cache-Version in sw.js erhöhen.
+Bei bestehender Ausgabe ersetzt `--replace` deren komplette Texte. Nach Indexänderungen die Versionsnummer in `suchindex.json?v=2` in suche.js sowie sw.js und die Versionsnummern von suche.js in index.html und sw.js sowie die Cache-Version in sw.js erhöhen.
 
 ## Ausgaben pflegen
 

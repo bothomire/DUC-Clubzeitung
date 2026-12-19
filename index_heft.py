@@ -3,6 +3,35 @@ import argparse,json,re,unicodedata
 from pathlib import Path
 import pymupdf
 
+def page_text(page, rect):
+    """Keep PDF paragraphs intact. Read columns separately between wide headings."""
+    middle=(rect.x0+rect.x1)/2
+    blocks=[b for b in page.get_text('blocks',clip=rect,sort=False) if b[6]==0 and b[4].strip()]
+    def column(b):
+        if b[2]<=middle+2: return 0
+        if b[0]>=middle-2: return 1
+        return 2
+    sides=[b for b in blocks if column(b)!=2]
+    two=all(any(column(b)==c and len(b[4])>=45 for b in sides) for c in (0,1))
+    if two:
+        # A heading spans the gutter. Captions beside body text should not split it.
+        breaks=sorted(b[3] for b in blocks if column(b)==2 and b[2]-b[0]>rect.width*.40
+                      and not any(s[1]+2<(b[1]+b[3])/2<s[3]-2 for s in sides))
+        def order(b):
+            band=sum(y<b[1]+1 for y in breaks)
+            return band,column(b),b[1],b[0]
+        blocks.sort(key=order)
+    else:
+        blocks.sort(key=lambda b:(b[1],b[0]))
+    raw='\n'.join(b[4].strip() for b in blocks)
+    raw=re.sub(r'(?<=\w)-[ \t]*\n[ \t]*(?=[A-ZÄÖÜ])','-',raw)
+    raw=unicodedata.normalize('NFKC',raw).replace('\u200b','')
+    raw=re.sub(r'(?<=\w)\xad\s*','',raw)
+    raw=re.sub(r'(?<=[^\W\d_])[-‐]\s*\n\s*(?!(?:und|oder|bzw|sowie)\b)(?=[a-zäöüß])','',raw)
+    raw=re.sub(r'\b([A-Za-zÄÖÜäöüß]{3,})\1\b',r'\1',raw)
+    raw=re.sub(r'\bDE\d\d(?:\s*\d){18}\b','',raw)
+    return ' '.join(raw.split())
+
 parser=argparse.ArgumentParser()
 parser.add_argument('issue')
 parser.add_argument('pdf')
@@ -24,11 +53,9 @@ with pymupdf.open(args.pdf) as doc:
         halves=2 if width>height else 1
         for col in range(halves):
             rect=pymupdf.Rect(col*width/halves,0,(col+1)*width/halves,height)
-            raw=unicodedata.normalize('NFKC',page.get_text(clip=rect,sort=True))
-            raw=re.sub(r'(?<=\w)\xad\s*','',raw)
-            raw=re.sub(r'(?<=\w)-\s*\n\s*(?=[a-zäöü])','',raw)
+            raw=page_text(page,rect)
             n=str(len(pages)+1)
-            item=extras.pop(n,[' '.join(raw.split()),''])
+            item=extras.pop(n,[raw,''])
             if not isinstance(item,list) or len(item)!=2 or not isinstance(item[0],str) or item[1] not in ('','Foto','Bildtext'):
                 parser.error('Ungültiger Eintrag auf Seite '+n)
             if not item[1] and len(re.findall('[A-Za-zÄÖÜäöüß]',item[0]))<45:
