@@ -418,7 +418,6 @@ async function dailyImage(){
   if(b){
    img.src=src;
    btn.onclick=()=>openBook(b,1);
-   btn.querySelector('span').textContent=b.id.replace('-',' / ')+'  ↗';
    btn.setAttribute('aria-label',title(b)+' öffnen');
   }
   btn.hidden=false;

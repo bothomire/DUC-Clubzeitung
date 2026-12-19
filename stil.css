@@ -133,12 +133,10 @@ header:is(.mitFoto,.mitHeft){background:#032636}
 .kopf{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:4%}
 .kopftext{grid-column:1}
 .kopf .aktionen{grid-column:1}
-#tagesheft{grid-column:2;grid-row:1/3;justify-self:center;margin:0 clamp(0px,6vw,92px);display:grid;justify-items:center;gap:10px;font-size:14px;font-weight:650;letter-spacing:1px;color:white;text-shadow:0 1px 5px #001821}
+#tagesheft{grid-column:2;grid-row:1/3;justify-self:center;margin:0 clamp(0px,6vw,92px)}
 #tagesheft img{display:block;aspect-ratio:0.707;object-fit:contain;width:clamp(128px,15vw,175px);height:auto;box-shadow:0 9px 23px #00111f88,0 0 0 1px #ffffff38;border-radius:2px}
-#tagesheft span{line-height:1.35;min-height:1.35em;white-space:nowrap}
-#tagesheft:hover span{text-decoration:underline}
 @media(max-width:850px){
- #tagesheft{margin:0;grid-row:1;gap:6px;font-size:12px}
+ #tagesheft{margin:0;grid-row:1}
  #tagesheft img{width:clamp(76px,22vw,130px)}
  .kopf .aktionen{grid-column:1/-1}
  .kopf h1{font-size:clamp(30px,10.5vw,60px);margin:18px 0 8px}
