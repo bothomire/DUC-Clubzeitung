@@ -47,12 +47,14 @@ function list(){
 $('jahr').onchange=list;
 let returnY=0,opener;
 let searchTerms=[];
-function openBook(b,at,single=false,terms=[]){
+function openAtPage(b,at,terms=[]){
+ openBook(b,at,false,terms,read('pageView'));
+}
+function openBook(b,at,single=false,terms=[],preference=null){
  searchTerms=terms;
  opener=document.activeElement;returnY=scrollY;book=b;
  $('archiv').hidden=true;$('reader').hidden=false;
  $('titel').textContent=title(b);$('seite').max=b.pages;
- const preference=terms.length?read('pageView'):null;
  const forceSingle=single||effect.value==='one';
  manual=forceSingle||preference==='single'||preference==='double';
  dual=!forceSingle&&(manual?preference==='double':field.clientWidth>field.clientHeight*1.1);
@@ -404,7 +406,7 @@ async function dailyImage(){
   const link=document.createElement('button');
   link.id='fotoziel';
   link.setAttribute('aria-label',title(target)+' · Seite '+num+' öffnen');
-  link.onclick=()=>openBook(target,num,true);
+  link.onclick=()=>openAtPage(target,num);
   header.append(link);
  }
  function display(src,b,file){
