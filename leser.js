@@ -69,7 +69,7 @@ function back(){
  target?.focus({preventScroll:true});scrollTo(0,returnY);
 }
 function spread(){return dual&&selected>1?selected-selected%2:selected}
-function go(i){
+function go(i,origin){
  stopTurn();
  const before=page,old=book&&paper.querySelector('.leaf')?.dataset.book===book.id&&zoom===1&&!wide?capture():null;
  selected=Math.min(book.pages,Math.max(1,Math.trunc(i)||1));page=spread();count=dual&&page>1&&page<book.pages?2:1;
@@ -88,11 +88,11 @@ function go(i){
  }
  layout();field.scrollTo(0,0);save('last',book.id);save(book.id,selected);
  $('first').disabled=page===1;$('last').disabled=page+count>book.pages;
- if(old&&before!==page)turn(old,Math.sign(page-before));
+ if(old&&before!==page)turn(old,Math.sign(page-before),origin);
  if(before!==page&&oldBook===book)rustle();
  oldBook=book;schedule();
 }
-function flip(d){if(d>0?page+count<=book.pages:page>1)go(d>0?page+count:Math.max(1,page-(dual?2:1)))}
+function flip(d,origin){if(d>0?page+count<=book.pages:page>1)go(d>0?page+count:Math.max(1,page-(dual?2:1)),origin)}
 function layout(){
  if(!book)return;
  const w=field.clientWidth,h=field.clientHeight,r=count*148/210;
@@ -140,7 +140,7 @@ window.addEventListener('keydown',e=>{
 let points=new Map(),swipe,pinch;
 const distance=()=>{const [a,b]=[...points.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
 field.onpointerdown=e=>{
- if(e.button!==0)return;if(!e.target.closest('a'))field.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
+ if(e.button!==0)return;clearTimeout(tapTimer);if(!e.target.closest('a'))field.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
  swipe=points.size===1&&zoom===1?e:null;
  if(points.size===2)pinch=[distance(),zoom];
 };
@@ -149,10 +149,19 @@ field.onpointermove=e=>{
  if(points.size===2){const [a,b]=[...points.values()];scale(pinch[1]*distance()/Math.max(1,pinch[0]),(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)}
  else if(points.size===1&&!swipe)field.scrollBy(old.clientX-e.clientX,old.clientY-e.clientY);
 };
+let tapTimer;
 field.onpointerup=e=>{
  if(swipe&&points.size===1){
   const dx=e.clientX-swipe.clientX,dy=e.clientY-swipe.clientY;
-  if(Math.abs(dx)>48&&Math.abs(dx)>1.4*Math.abs(dy))flip(dx<0?1:-1);
+  const box=paper.getBoundingClientRect();
+  const origin={x:(swipe.clientX-box.left)/box.width,y:(swipe.clientY-box.top)/box.height};
+  if(Math.abs(dx)>48&&Math.abs(dx)>1.4*Math.abs(dy))flip(dx<0?1:-1,origin);
+  else if(effect.value==='magazine'&&!wide&&Math.hypot(dx,dy)<8&&paper.contains(swipe.target)&&
+          !swipe.target.closest('a')&&e.timeStamp-swipe.timeStamp<500){
+   clearTimeout(tapTimer);
+   const dir=page===1?1:page===book.pages?-1:origin.x<.5?-1:1;
+   tapTimer=setTimeout(()=>flip(dir,origin),285);
+  }
  }
  swipe=null;points.delete(e.pointerId);
 };
@@ -255,14 +264,61 @@ field.addEventListener('wheel',e=>{
  wheel+=dy*(e.deltaMode===1?18:e.deltaMode===2?500:1);
  if(Math.abs(wheel)>=36){flip(Math.sign(wheel));wheel=0;lockUntil=now+380}
 },{passive:false});
-function stopTurn(){sequence++;overlay?.remove();overlay=null}
+function stopTurn(){clearTimeout(tapTimer);sequence++;overlay?.remove();overlay=null}
 function capture(){
  if(reduce.matches||effect.value==='off')return null;
  const images=[...paper.querySelectorAll('img')];
  if(!images.length||images.some(i=>!i.complete||!i.naturalWidth))return null;
  return {images,rect:paper.getBoundingClientRect()};
 }
-function turn(old,dir){
+// In local coordinates x runs from the spine towards the lifted edge.
+// Reflect the turned part across the moving crease, with the reverse page facing up.
+function magazineFold(panel,copies,next,box,dir,origin,token){
+ const w=box.width/copies.length,h=box.height;
+ const front=copies[dir>0?copies.length-1:0];
+ const full=copies.length===2&&next.length===2;
+ const moving=document.createElement('div');
+ moving.style.cssText='position:absolute;inset:0 auto 0 '+front.style.left+';width:'+w+'px;transform:scaleX('+dir+')';
+ panel.append(moving);
+ moving.append(front);
+ front.style.cssText='left:0;width:100%;transform:scaleX('+dir+')';
+ const back=document.createElement('div'),shade=document.createElement('div');
+ back.style.cssText='position:absolute;inset:0;transform-origin:0 0;background:#fff';
+ const rear=(full?next[dir>0?0:1]:front).cloneNode();
+ rear.style.cssText='left:0;width:100%;transform:scaleX('+(-dir)+');opacity:'+(full?1:.1);
+ shade.style.cssText='position:absolute;inset:0;z-index:1';
+ back.append(rear,shade);
+ const shadow=document.createElement('div');
+ shadow.style.cssText='position:absolute;inset:0;filter:drop-shadow(0 3px 8px #00121e55)';
+ shadow.append(back);
+ moving.append(shadow);
+ const y=Math.min(1,Math.max(0,origin?.y??.83));
+ const reach=origin?Math.min(1,2*Math.abs(origin.x-.5)):.8;
+ const start=performance.now();
+ function frame(now){
+  if(sequence!==token)return;
+  const t=Math.max(0,Math.min(1,(now-start)/650));
+  if(t===1){stopTurn();return}
+  const p=t*t*(3-2*t),lift=Math.sin(Math.PI*p);
+  const a=w*(1-p);
+  const slope=(.5-y)*(.3+.23*reach)*lift*w/h;
+  const top=a-slope*h/2,bottom=a+slope*h/2;
+  const edge=top+'px 0,'+bottom+'px 100%';
+  front.style.clipPath='polygon(0 0,'+edge+',0 100%)';
+  back.style.clipPath='polygon(100% 0,'+edge+',100% 100%)';
+  const k=2/(1+slope*slope);
+  back.style.transform='matrix('+[1-k,k*slope,k*slope,k-1,k*top,-k*slope*top]+')';
+  const angle=90-Math.atan(slope)*180/Math.PI;
+  const offset=Math.min(top,bottom)/Math.hypot(1,slope);
+  const depth=Math.min(85,w*.22)*lift;
+  shade.style.background='linear-gradient('+angle+'deg,rgba(0,0,0,'+(.25*lift)+') '+offset+'px,rgba(255,255,255,.28) '+(offset+depth*.55)+'px,transparent '+(offset+depth)+'px)';
+
+  if(!full)panel.style.opacity=Math.min(1,(1-p)*3);
+  requestAnimationFrame(frame);
+ }
+ frame(start);
+}
+function turn(old,dir,origin){
  const token=sequence,style=effect.value;
  const bounds=field.getBoundingClientRect(),box=old.rect;
  const stage=document.createElement('div');stage.className='turn';stage.setAttribute('aria-hidden','true');
@@ -281,7 +337,11 @@ function turn(old,dir){
   if(!stage.animate){stopTurn();return}
   const timing={duration:460,easing:'cubic-bezier(.27,.03,.24,1)',fill:'forwards'};
   let anim;
-  if(style==='magazine'||style==='book'||style==='notebook'||style==='one'){
+  if(style==='magazine'){
+   magazineFold(panel,copies,next,box,dir,origin,token);
+   return;
+  }
+  if(style==='book'||style==='notebook'||style==='one'){
    const index=dir>0?copies.length-1:0,front=copies[index];
    const sheet=document.createElement('div');sheet.className='sheet';
    sheet.style.width=width+'%';sheet.style.left=index*width+'%';
@@ -299,10 +359,9 @@ function turn(old,dir){
    }
    const shade=document.createElement('div');shade.className='fold';sheet.append(shade);
    shade.animate([{opacity:0},{opacity:1},{opacity:0}],timing);
-   const bend=style==='magazine'?dir*5:0;
    const angle=full?180:95;
    const pose=(a,b)=>vertical?'rotateX('+dir*a+'deg)':'rotateY('+(-dir*a)+'deg) skewY('+b+'deg)';
-   anim=sheet.animate([{transform:pose(0,0)},{transform:pose(angle*.5,bend),boxShadow:'0 10px 24px #001c3344'},{transform:pose(angle,0)}],timing);
+   anim=sheet.animate([{transform:pose(0,0)},{transform:pose(angle*.5,0),boxShadow:'0 10px 24px #001c3344'},{transform:pose(angle,0)}],timing);
    if(!full)panel.animate([{opacity:1,offset:.55},{opacity:0}],timing);
   }else{
    const end={album:'scale(.78) rotate('+(-dir*7)+'deg)',slider:'translateX('+(-dir*106)+'%)',cards:'translate('+(-dir*65)+'%,20%) rotate('+(-dir*17)+'deg)',coverflow:'perspective(1200px) translateX('+(-dir*76)+'%) rotateY('+(dir*60)+'deg) scale(.73)'}[style];
