@@ -69,9 +69,9 @@ function back(){
  target?.focus({preventScroll:true});scrollTo(0,returnY);
 }
 function spread(){return dual&&selected>1?selected-selected%2:selected}
-function go(i,origin){
+function go(i,origin,alreadyTurned=false){
  stopTurn();
- const before=page,old=book&&paper.querySelector('.leaf')?.dataset.book===book.id&&zoom===1&&!wide?capture():null;
+ const before=page,old=!alreadyTurned&&book&&paper.querySelector('.leaf')?.dataset.book===book.id&&zoom===1&&!wide?capture():null;
  selected=Math.min(book.pages,Math.max(1,Math.trunc(i)||1));page=spread();count=dual&&page>1&&page<book.pages?2:1;
  $('seite').value=page;$('gesamt').textContent=(count===2?'–'+(page+1):'')+' / '+book.pages;
  $('mode').textContent=dual?'Einzeln':'Doppelt';$('mode').title=dual?'Einzelseite anzeigen':'Doppelseite anzeigen';
@@ -139,19 +139,76 @@ window.addEventListener('keydown',e=>{
 });
 let points=new Map(),swipe,pinch;
 const distance=()=>{const [a,b]=[...points.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+let drag=null;
+function dragPage(e){
+ if(!swipe||effect.value!=='magazine'||wide||reduce.matches||!paper.contains(swipe.target))return;
+ const dx=swipe.clientX-e.clientX,dy=e.clientY-swipe.clientY;
+ if(!drag){
+  if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy))return;
+  const dir=Math.sign(dx);
+  if(dir>0?page+count>book.pages:page===1)return;
+  const old=capture();
+  if(!old)return;
+  const r=old.rect,target=dir>0?page+count:Math.max(1,page-(dual?2:1));
+  const size=dual&&target>1&&target<book.pages?2:1;
+  const preview=Array.from({length:size},(_,i)=>{
+   const img=new Image();
+   img.src=path(book,target+i);
+   return img;
+  });
+  stopTurn();
+  field.setPointerCapture(e.pointerId);
+  const origin={x:(swipe.clientX-r.left)/r.width,y:(swipe.clientY-r.top)/r.height};
+  const paint=turn(old,dir,origin,preview);
+  drag={dir,target,paint,r,factor:count/2,last:swipe.timeStamp,dx:0,speed:0};
+  field.style.cursor='grabbing';
+ }
+ const d=drag,dt=e.timeStamp-d.last;
+ if(dt>0&&dx!==d.dx){
+  d.speed=d.dir*(dx-d.dx)/dt;
+  d.last=e.timeStamp;
+ }
+ d.dx=dx;
+ d.progress=Math.max(0,Math.min(1,d.dir*dx/d.r.width));
+ d.paint(d.progress*d.factor,dy/d.r.height);
+}
+function releasePage(e){
+ const d=drag,token=sequence;
+ drag=null;field.style.cursor='';
+ const velocity=e.timeStamp-d.last<110?d.speed:0;
+ const finish=(d.progress>.38&&velocity>-.45)||(d.progress>.06&&velocity>.45);
+ const from=d.progress*d.factor,to=finish?1:0,start=performance.now();
+ const duration=110+Math.abs(to-from)*320;
+ const bend=(e.clientY-swipe.clientY)/d.r.height;
+ function settle(now){
+  if(sequence!==token)return;
+  const t=Math.max(0,Math.min(1,(now-start)/duration));
+  if(t===1){
+   if(finish)go(d.target,null,true);
+   else stopTurn();
+   return;
+  }
+  d.paint(to+(from-to)*(1-t)**3,bend*(1-t));
+  requestAnimationFrame(settle);
+ }
+ requestAnimationFrame(settle);
+}
+field.ondragstart=e=>{if(effect.value==='magazine')e.preventDefault()};
 field.onpointerdown=e=>{
  if(e.button!==0)return;clearTimeout(tapTimer);if(!e.target.closest('a'))field.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
  swipe=points.size===1&&zoom===1?e:null;
- if(points.size===2)pinch=[distance(),zoom];
+ if(points.size===2){stopTurn();pinch=[distance(),zoom]}
 };
 field.onpointermove=e=>{
  const old=points.get(e.pointerId);if(!old)return;points.set(e.pointerId,e);
  if(points.size===2){const [a,b]=[...points.values()];scale(pinch[1]*distance()/Math.max(1,pinch[0]),(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)}
+ else if(points.size===1&&swipe)dragPage(e);
  else if(points.size===1&&!swipe)field.scrollBy(old.clientX-e.clientX,old.clientY-e.clientY);
 };
 let tapTimer;
 field.onpointerup=e=>{
- if(swipe&&points.size===1){
+ if(drag&&swipe)releasePage(e);
+ else if(swipe&&points.size===1){
   const dx=e.clientX-swipe.clientX,dy=e.clientY-swipe.clientY;
   const box=paper.getBoundingClientRect();
   const origin={x:(swipe.clientX-box.left)/box.width,y:(swipe.clientY-box.top)/box.height};
@@ -165,7 +222,8 @@ field.onpointerup=e=>{
  }
  swipe=null;points.delete(e.pointerId);
 };
-field.onpointercancel=()=>{points.clear();swipe=null};
+field.onpointercancel=()=>{points.clear();swipe=null;stopTurn()};
+field.onlostpointercapture=e=>{if(drag&&points.has(e.pointerId))field.onpointercancel()};
 field.ondblclick=e=>!e.target.closest("a")&&scale(zoom>1?1:2.5,e.clientX,e.clientY);
 window.onresize=()=>{
  if(!book)return;
@@ -264,7 +322,7 @@ field.addEventListener('wheel',e=>{
  wheel+=dy*(e.deltaMode===1?18:e.deltaMode===2?500:1);
  if(Math.abs(wheel)>=36){flip(Math.sign(wheel));wheel=0;lockUntil=now+380}
 },{passive:false});
-function stopTurn(){clearTimeout(tapTimer);sequence++;overlay?.remove();overlay=null}
+function stopTurn(){if(drag){drag=null;field.style.cursor=""}clearTimeout(tapTimer);sequence++;overlay?.remove();overlay=null}
 function capture(){
  if(reduce.matches||effect.value==='off')return null;
  const images=[...paper.querySelectorAll('img')];
@@ -273,14 +331,18 @@ function capture(){
 }
 // In local coordinates x runs from the spine towards the lifted edge.
 // Reflect the turned part across the moving crease, with the reverse page facing up.
-function magazineFold(panel,copies,next,box,dir,origin,token){
+function magazineFold(panel,copies,next,box,dir,origin,token,interactive=false){
  const w=box.width/copies.length,h=box.height;
  const front=copies[dir>0?copies.length-1:0];
  const full=copies.length===2&&next.length===2;
  const moving=document.createElement('div');
  moving.style.cssText='position:absolute;inset:0 auto 0 '+front.style.left+';width:'+w+'px;transform:scaleX('+dir+')';
  panel.append(moving);
- moving.append(front);
+ // Clip the wrapper in fold coordinates before mirroring the printed face.
+ const face=document.createElement('div');
+ face.style.cssText='position:absolute;inset:0';
+ face.append(front);
+ moving.append(face);
  front.style.cssText='left:0;width:100%;transform:scaleX('+dir+')';
  const back=document.createElement('div'),shade=document.createElement('div');
  back.style.cssText='position:absolute;inset:0;transform-origin:0 0;background:#fff';
@@ -295,16 +357,21 @@ function magazineFold(panel,copies,next,box,dir,origin,token){
  const y=Math.min(1,Math.max(0,origin?.y??.83));
  const reach=origin?Math.min(1,2*Math.abs(origin.x-.5)):.8;
  const start=performance.now();
+ if(interactive)return paint;
  function frame(now){
   if(sequence!==token)return;
   const t=Math.max(0,Math.min(1,(now-start)/650));
   if(t===1){stopTurn();return}
-  const p=t*t*(3-2*t),lift=Math.sin(Math.PI*p);
+  paint(t*t*(3-2*t));
+  requestAnimationFrame(frame);
+ }
+ function paint(p,dy=0){
+  const lift=Math.sin(Math.PI*p);
   const a=w*(1-p);
-  const slope=(.5-y)*(.3+.23*reach)*lift*w/h;
+  const slope=Math.max(-.29,Math.min(.29,(.5-y)*(.3+.23*reach)+dy*1.25))*lift*w/h;
   const top=a-slope*h/2,bottom=a+slope*h/2;
   const edge=top+'px 0,'+bottom+'px 100%';
-  front.style.clipPath='polygon(0 0,'+edge+',0 100%)';
+  face.style.clipPath='polygon(0 0,'+edge+',0 100%)';
   back.style.clipPath='polygon(100% 0,'+edge+',100% 100%)';
   const k=2/(1+slope*slope);
   back.style.transform='matrix('+[1-k,k*slope,k*slope,k-1,k*top,-k*slope*top]+')';
@@ -314,11 +381,10 @@ function magazineFold(panel,copies,next,box,dir,origin,token){
   shade.style.background='linear-gradient('+angle+'deg,rgba(0,0,0,'+(.25*lift)+') '+offset+'px,rgba(255,255,255,.28) '+(offset+depth*.55)+'px,transparent '+(offset+depth)+'px)';
 
   if(!full)panel.style.opacity=Math.min(1,(1-p)*3);
-  requestAnimationFrame(frame);
  }
  frame(start);
 }
-function turn(old,dir,origin){
+function turn(old,dir,origin,preview){
  const token=sequence,style=effect.value;
  const bounds=field.getBoundingClientRect(),box=old.rect;
  const stage=document.createElement('div');stage.className='turn';stage.setAttribute('aria-hidden','true');
@@ -330,6 +396,19 @@ function turn(old,dir,origin){
  const copies=old.images.map((img,i)=>{
   const c=img.cloneNode();c.style.left=i*width+'%';c.style.width=width+'%';panel.append(c);return c;
  });
+ if(preview){
+  // The actual reader and saved position stay untouched until release.
+  const under=panel.cloneNode(false);
+  under.style.background='white';
+  preview.forEach((img,i)=>{
+   img.style.left=i*100/preview.length+'%';
+   img.style.width=100/preview.length+'%';
+   img.style.objectFit='contain';
+   under.append(img);
+  });
+  stage.prepend(under);
+  return magazineFold(panel,copies,preview,box,dir,origin,token,true);
+ }
  const next=[...paper.querySelectorAll('img')];
  const ready=Promise.all(next.map(i=>i.decode().catch(()=>{})));
  Promise.race([ready,new Promise(resolve=>setTimeout(resolve,900))]).then(()=>{
