@@ -136,6 +136,21 @@ $('close').onclick=()=>dialog.close();
 // Android WebView also runs on TVs. Focus alone must not start text entry.
 if(androidView){
  field.tabIndex=0;
+ let firstOK=null;
+ const resetOK=()=>{firstOK=null};
+ field.addEventListener('blur',resetOK);
+ field.addEventListener('keydown',e=>{
+  if(e.target!==field||!book||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||
+     !(['Enter','Select','Accept'].includes(e.key)||e.keyCode===23)){
+   resetOK();return;
+  }
+  e.preventDefault();
+  if(e.repeat)return;
+  if(firstOK!==null&&e.timeStamp-firstOK<=450){
+   resetOK();
+   scale(zoom>1||wide?1:2.5);
+  }else firstOK=e.timeStamp;
+ });
  field.setAttribute('aria-label','Heftseiten');
  const topBar=$('reader').querySelector('nav'),bottomBar=$('reader').querySelector('footer');
  const controls=bar=>[...bar.querySelectorAll('button:enabled,input:enabled')].filter(el=>el.getClientRects().length);
