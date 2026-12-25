@@ -190,3 +190,6 @@ header.mitFoto #tagesheft{opacity:0;visibility:hidden;pointer-events:none}
 #update14 p{margin:5px 0}
 #update14 a,#update14 button{padding:12px;font-weight:600;color:#00584f}
 #update14 a{background:#075950;color:white;border-radius:10px;text-decoration:none}
+
+#feld:focus-visible{outline-offset:-4px}
+.suchfeld:has(#suche:read-only:focus-visible){outline:3px solid #ec9954;outline-offset:3px}

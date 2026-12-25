@@ -58,7 +58,7 @@ function openBook(b,at,single=false,terms=[],preference=null){
  const forceSingle=single||effect.value==='one';
  manual=forceSingle||preference==='single'||preference==='double';
  dual=!forceSingle&&(manual?preference==='double':field.clientWidth>field.clientHeight*1.1);
- wide=false;zoom=1;go(at||+read(b.id)||1);$('back').focus({preventScroll:true});
+ wide=false;zoom=1;go(at||+read(b.id)||1);(androidView?field:$('back')).focus({preventScroll:true});
 }
 function back(){
  stopTurn();warm.clear();clearTimeout(timer);
@@ -133,7 +133,64 @@ $('index').onclick=()=>{
  $('thumbs').querySelector('.current').scrollIntoView({block:'center'});
 };
 $('close').onclick=()=>dialog.close();
+// Android WebView also runs on TVs. Focus alone must not start text entry.
+if(androidView){
+ field.tabIndex=0;
+ field.setAttribute('aria-label','Heftseiten');
+ const topBar=$('reader').querySelector('nav'),bottomBar=$('reader').querySelector('footer');
+ const controls=bar=>[...bar.querySelectorAll('button:enabled,input:enabled')].filter(el=>el.getClientRects().length);
+ const last=new Map();
+ function enterBar(bar){
+  const items=controls(bar);
+  const target=items.includes(last.get(bar))?last.get(bar):items[0];
+  target?.focus();
+ }
+ for(const input of [$('suche'),$('seite')]){
+  function lock(){input.readOnly=true}
+  function edit(){
+   if(!input.readOnly)return;
+   input.blur();
+   input.readOnly=false;
+   input.focus();
+   if(input===$('seite'))input.select();
+  }
+  lock();
+  input.addEventListener('blur',lock);
+  input.addEventListener('click',edit);
+  input.addEventListener('keydown',e=>{
+   if(!input.readOnly)return;
+   if(e.key==='Enter'||e.key===' '||e.keyCode===23){
+    e.preventDefault();e.stopImmediatePropagation();edit();
+   }else if(input===$('suche')&&e.key==='ArrowDown'){
+    const item=document.querySelector('#ergebnisse:not([hidden]) .fund, #liste:not([hidden]) .card');
+    if(item){e.preventDefault();item.focus()}
+   }
+  });
+ }
+ window.addEventListener('keydown',e=>{
+  if(!book||e.defaultPrevented||!e.key.startsWith('Arrow')||e.ctrlKey||e.altKey||e.metaKey)return;
+  const el=e.target;
+  if(el===field){
+   if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+    e.preventDefault();enterBar(e.key==='ArrowUp'?topBar:bottomBar);
+   }
+   return;
+  }
+  const bar=el.closest('nav,footer');
+  if((bar!==topBar&&bar!==bottomBar)||(el.matches('input')&&!el.readOnly))return;
+  e.preventDefault();
+  last.set(bar,el);
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   const items=controls(bar);
+   const i=items.indexOf(el)+(e.key==='ArrowRight'?1:-1);
+   if(i>=0&&i<items.length)items[i].focus();
+  }else if((bar===topBar&&e.key==='ArrowDown')||(bar===bottomBar&&e.key==='ArrowUp')){
+   field.focus({preventScroll:true});
+  }
+ });
+}
 window.addEventListener('keydown',e=>{
+ if(e.defaultPrevented)return;
  if(!book||dialog.open||prefs.open||sharing.open||e.target.matches('input,select')||e.ctrlKey||e.altKey||e.metaKey)return;
  const act={ArrowRight:()=>flip(1),ArrowLeft:()=>flip(-1),Home:()=>go(1),End:()=>go(book.pages),'+':()=>scale(zoom*1.25),'-':()=>scale(zoom/1.25),'0':()=>scale(1),Escape:()=>{if(!document.fullscreenElement)back()}};
  if(act[e.key]){e.preventDefault();act[e.key]()}
