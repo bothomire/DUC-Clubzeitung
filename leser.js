@@ -136,6 +136,35 @@ $('close').onclick=()=>dialog.close();
 // Android WebView also runs on TVs. Focus alone must not start text entry.
 if(androidView){
  field.tabIndex=0;
+ const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ let panKey=null,panFrame=0;
+ function stopPan(){
+  cancelAnimationFrame(panFrame);
+  panKey=null;
+ }
+ function pan(key){
+  if(panKey===key)return;
+  stopPan();
+  panKey=key;
+  const [dx,dy]=directions[key];
+  const unit=Math.min(field.clientWidth,field.clientHeight);
+  const start=performance.now();
+  let last=start;
+  function step(now){
+   if(document.activeElement!==field||!book||zoom<=1)return stopPan();
+   const speed=Math.min(1.35,.55+(now-start)/800);
+   const distance=unit*speed*Math.min(48,now-last)/1000;
+   last=now;
+   field.scrollBy(dx*distance,dy*distance);
+   panFrame=requestAnimationFrame(step);
+  }
+  field.scrollBy(dx*unit*.07,dy*unit*.07);
+  panFrame=requestAnimationFrame(step);
+ }
+ window.addEventListener('keyup',e=>{if(e.key===panKey)stopPan()});
+ field.addEventListener('blur',stopPan);
+ window.addEventListener('blur',stopPan);
+ document.addEventListener('visibilitychange',stopPan);
  let firstOK=null;
  const resetOK=()=>{firstOK=null};
  field.addEventListener('blur',resetOK);
@@ -186,6 +215,11 @@ if(androidView){
   if(!book||e.defaultPrevented||!e.key.startsWith('Arrow')||e.ctrlKey||e.altKey||e.metaKey)return;
   const el=e.target;
   if(el===field){
+   if(zoom>1&&directions[e.key]){
+    e.preventDefault();
+    pan(e.key);
+    return;
+   }
    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
     e.preventDefault();enterBar(e.key==='ArrowUp'?topBar:bottomBar);
    }
